@@ -53,9 +53,9 @@
 </header>
 <div class="wrap">
 <div class="tabs topnav" role="tablist" aria-label="ゲーム画面">
- <button id="racePageTab" class="topnav-btn active" role="tab" aria-selected="true">🏇 レース</button>
- <button id="slotPageTab" class="topnav-btn" role="tab" aria-selected="false">🎰 スロット</button>
- <button id="goldfishPageTab" class="topnav-btn" role="tab" aria-selected="false">🐟 金魚すくい</button>
+ <button type="button" id="racePageTab" class="topnav-btn active" role="tab" aria-selected="true" onclick="showGamePage('race')">🏇 レース</button>
+ <button type="button" id="slotPageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('slot')">🎰 スロット</button>
+ <button type="button" id="goldfishPageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('goldfish')">🐟 金魚すくい</button>
 </div>
 <section class="panel loan-panel" id="loanPanel">
  <div class="loan-head">
@@ -113,7 +113,7 @@
   </div>
   <div class="row" style="justify-content:center">
    <span class="pill">1回 10メダル</span>
-   <button class="gold" id="slotSpinBtn">🎰 10枚でスロットを回す</button>
+   <button type="button" class="gold" id="slotSpinBtn" onclick="spinSlot()">🎰 10枚でスロットを回す</button>
   </div>
   <div class="slotresult" id="slotResult" aria-live="polite">BETを選んでスタート！</div>
   <div class="paytable">
@@ -143,7 +143,7 @@
    </div>
    <canvas id="goldfishCanvas" aria-label="金魚すくいの池。泳ぐ金魚をクリックまたはタップしてすくいます。"></canvas>
    <div class="goldfish-controls">
-    <button id="goldfishStartBtn" class="gold">🐟 10枚で金魚すくいスタート</button>
+    <button type="button" id="goldfishStartBtn" class="gold" onclick="startGoldfish()">🐟 10枚で金魚すくいスタート</button>
     <span class="pill">1回 10メダル</span>
    </div>
    <div id="goldfishResult" class="goldfish-result" aria-live="polite">スタートを押して、泳いでいる金魚をクリック／タップしてね！</div>
@@ -249,6 +249,10 @@ function borrowMedals(amount,source){
 
 function showGamePage(page){
  const isRace=page==="race",isSlot=page==="slot",isFish=page==="goldfish";
+ // CSSの状態に頼らず、表示・非表示を直接切り替える。
+ $("racePage").style.display=isRace?"block":"none";
+ $("slotPage").style.display=isSlot?"block":"none";
+ $("goldfishPage").style.display=isFish?"block":"none";
  $("racePage").classList.toggle("hidden",!isRace);
  $("slotPage").classList.toggle("hidden",!isSlot);
  $("goldfishPage").classList.toggle("hidden",!isFish);
@@ -259,8 +263,8 @@ function showGamePage(page){
  $("slotPageTab").setAttribute("aria-selected",String(isSlot));
  $("goldfishPageTab").setAttribute("aria-selected",String(isFish));
  if(isSlot) updateSlotControls();
- if(isRace && horseRenderer){ makeHorse3D(); }
- if(isFish) resizeGoldfishCanvas();
+ if(isRace && typeof horseRenderer!=="undefined" && horseRenderer){ makeHorse3D(); }
+ if(isFish) requestAnimationFrame(resizeGoldfishCanvas);
 }
 
 
