@@ -75,10 +75,14 @@ header{
 .arcade-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:900;color:#ffdc78;font-size:17px}
 .arcade-card p{line-height:1.55}
 .arcade-result{min-height:30px;margin-top:9px;color:#ffe27a;font-weight:800;line-height:1.5}
-.pusher-machine{background:linear-gradient(#55747a,#29424b);border:3px solid #b99a56;border-radius:10px;padding:12px;margin:10px 0}
-.pusher-shelf{height:60px;display:flex;align-items:center;justify-content:space-around;border-bottom:5px solid #c2b17c;transition:transform .2s}
-.pusher-shelf span{font-size:26px;filter:drop-shadow(0 2px 2px #000)}
-.pusher-front{text-align:center;font-size:11px;letter-spacing:3px;color:#d4ded2;padding-top:7px}
+.pusher-3d-wrap{position:relative;width:100%;height:410px;margin:10px 0;border:3px solid #b99a56;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#56312f,#11151b 72%);box-shadow:inset 0 0 28px #000b}
+#pusher3d{display:block;width:100%;height:100%;touch-action:pan-y}
+.pusher-3d-hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;pointer-events:none}
+.pusher-3d-hud span{background:#0b1112dd;border:1px solid #b99a56;border-radius:20px;padding:5px 9px;color:#fff2c7;font-size:12px;box-shadow:0 2px 8px #0008}
+.pusher-3d-hud b{color:#ffdf73;font-size:14px}
+.pusher-controls{margin-top:8px}
+.pusher-controls button{min-height:42px;font-weight:800;min-width:220px}
+@media(max-width:600px){.pusher-3d-wrap{height:350px}.pusher-3d-hud span{font-size:10px;padding:4px 7px}}
 .bingo-board{display:flex;gap:6px;justify-content:center;margin:10px 0;flex-wrap:wrap}
 .bingo-num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e7d7a4;color:#253126;font-weight:900;border:2px solid #a8873f}
 .bingo-num.hit{background:#d39b27;color:#211706;border-color:#ffe58c;box-shadow:0 0 8px #ffdf68}
@@ -93,9 +97,17 @@ header{
 .dice-choices{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:7px 0}
 .dice-choices button{min-width:38px;font-weight:900}
 .dice-choices button.selected{background:#d39b27;color:#211706}
-.arcade-balance{background:#14211a;border:1px dashed #8a7444;border-radius:10px;padding:10px 12px;margin-top:13px;font-size:13px;line-height:1.6;color:#e6dfc8}
-.arcade-balance p{margin:5px 0 0}
 @media(max-width:760px){.arcade-grid{grid-template-columns:1fr}.arcade-title{font-size:15px}}
+
+
+.pusher-standalone-card{max-width:100%;background:linear-gradient(145deg,#1d3028,#17241e);border:1px solid #60765c;border-radius:13px;padding:14px}
+.pusher-standalone-card .pusher-3d-wrap{height:540px}
+.pusher-placement-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+#pusherPlaceLabel{color:#ffdf78;background:#1a2b20;border:1px solid #8c713d;border-radius:9px;padding:8px 12px}
+#pusherCenterBtn{min-height:38px}
+.pusher-controls button{min-height:46px;min-width:260px;font-weight:900}
+#pusher3d{cursor:crosshair}
+@media(max-width:700px){.pusher-standalone-card .pusher-3d-wrap{height:400px}.pusher-controls button{width:100%}}
 
 </style></head><body>
 <header>
@@ -109,7 +121,8 @@ header{
 <div class="tabs topnav" role="tablist" aria-label="ゲーム画面">
  <button type="button" id="racePageTab" class="topnav-btn active" role="tab" aria-selected="true" onclick="showGamePage('race')">🏇 レース</button>
  <button type="button" id="slotPageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('slot')">🎰 スロット</button>
- <button type="button" id="arcadePageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('arcade')">🕹️ アーケード</button>
+ <button type="button" id="pusherPageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('pusher')">🪙 コインプッシャー</button>
+ <button type="button" id="arcadePageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('arcade')">🕹️ ミニゲーム</button>
 </div>
 <section class="panel loan-panel" id="loanPanel">
  <div class="loan-head">
@@ -179,21 +192,46 @@ header{
  </div>
 </section>
 </div>
+<div id="pusherPage" class="tabpage hidden">
+ <section class="panel">
+  <div class="bar">
+   <b style="font-size:20px;color:#ffda67">🪙 コインプッシャー</b>
+   <span class="pill">1枚投入＝1コイン・落下枚数をそのまま返却</span>
+  </div>
+  <p class="small">3D台の上をクリックして、コインを置く場所を選べます。金色のマーカーが投入位置です。</p>
+  <div class="pusher-standalone-card">
+<section class="arcade-card">
+    
+    <p class="small">好きなタイミングで1枚ずつ投入。押し板が前後に動いてメダルを押し出し、手前に落ちた枚数がそのまま戻ります。</p>
+    <div class="pusher-3d-wrap">
+     <canvas id="pusher3d" aria-label="赤レンガの壁と金色のメダルが並ぶ3Dコインプッシャー"></canvas>
+     <div class="pusher-3d-hud">
+      <span>投入 <b id="pusherCount">0</b> 枚</span>
+      <span>落下 <b id="pusherFallen">0</b> 枚</span>
+     </div>
+    </div>
+    <div class="pusher-placement-row">
+     <b id="pusherPlaceLabel">投入位置：中央・中央</b>
+     <button type="button" id="pusherCenterBtn">位置を中央に戻す</button>
+    </div>
+    <div class="row pusher-controls">
+     <button id="pusherDropBtn" class="gold">⬇ 選んだ場所に1枚投入（1コイン）</button>
+    </div>
+    <div class="small">① 3Dの台の上をクリックして置き場所を選ぶ　② 金色の丸印を確認　③「選んだ場所に1枚投入」を押す。押し板は自動で前後に動きます。</div>
+    <div class="arcade-result" id="pusherResult">コインを投入して、押し出されるメダルを狙おう！</div>
+   </section>
+  </div>
+ </section>
+</div>
 <div id="arcadePage" class="tabpage hidden">
  <section class="panel">
   <div class="bar">
    <b style="font-size:20px;color:#ffda67">🕹️ メダルゲームセンター</b>
    <span class="pill">レース・スロットとメダル共通</span>
   </div>
-  <p class="small arcade-intro">5種類のミニゲームに挑戦！参加料と払い戻しを控えめに設定し、メダルが簡単に増え続けないようにしています。</p>
+  <p class="small arcade-intro">4種類のミニゲームに挑戦しよう！</p>
   <div class="arcade-grid">
-   <section class="arcade-card">
-    <div class="arcade-title">🪙 コインプッシャー <span class="pill">参加 5枚</span></div>
-    <p class="small">5枚でスタート。メダルを5回投入して、押し出されるメダルを狙おう。結果は0・3・6・12枚（12枚は低確率）。</p>
-    <div class="pusher-machine"><div class="pusher-shelf" id="pusherShelf"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div><div class="pusher-front">PUSHER TRAY</div></div>
-    <div class="row"><b id="pusherCount">投入 0 / 5</b><button id="pusherStartBtn" class="gold">5枚でスタート</button><button id="pusherDropBtn" disabled>メダルを投入</button></div>
-    <div class="arcade-result" id="pusherResult">まずはスタート！</div>
-   </section>
+   
    <section class="arcade-card">
     <div class="arcade-title">🎱 ビンゴチャレンジ <span class="pill">参加 3枚</span></div>
     <p class="small">5つの数字を抽選。数字が一致した数で払い戻しが決まるよ。</p>
@@ -224,7 +262,6 @@ header{
     <div class="arcade-result" id="diceResult">数字を選んでスタート！</div>
    </section>
   </div>
-  <div class="arcade-balance"><b>🎯 メダルバランスについて</b><p>参加料は3〜5枚。コインプッシャーは平均約3.5枚（参加5枚）、ビンゴは平均約2.3枚（参加3枚）、ルーレットは平均約2.4枚（参加3枚）、サイコロは平均2.5枚（参加3枚）の払い戻し見込みです。モグラたたきは腕前で変わりますが、最大6枚に制限。借金がある場合、賞金は自動返済に使われます。</p></div>
  </section>
 </div>
 
@@ -311,8 +348,8 @@ function triggerGameOver(threshold){
  running=false;
  slotSpinning=false;
  if(moleActive){moleActive=false;clearInterval(moleTimerId);clearInterval(moleSpawnId);}
- pusherActive=false;
- ["pusherStartBtn","pusherDropBtn","bingoPlayBtn","moleStartBtn","rouletteRedBtn","rouletteBlueBtn","rouletteGoldBtn","diceRollBtn"].forEach(id=>{const el=$(id);if(el)el.disabled=true;});
+ stopPusherGame();
+ ["pusherDropBtn","bingoPlayBtn","moleStartBtn","rouletteRedBtn","rouletteBlueBtn","rouletteGoldBtn","diceRollBtn"].forEach(id=>{const el=$(id);if(el)el.disabled=true;});
  clearInterval(slotTicker);
  slotTicker=null;
  for(let i=1;i<=3;i++)$("slotReel"+i).classList.remove("spinning");
@@ -355,21 +392,26 @@ function borrowMedals(amount,source){
 
 
 function showGamePage(page){
- const isRace=page==="race",isSlot=page==="slot",isArcade=page==="arcade";
+ const isRace=page==="race",isSlot=page==="slot",isPusher=page==="pusher",isArcade=page==="arcade";
  $("racePage").style.display=isRace?"block":"none";
  $("slotPage").style.display=isSlot?"block":"none";
+ $("pusherPage").style.display=isPusher?"block":"none";
  $("arcadePage").style.display=isArcade?"block":"none";
  $("racePage").classList.toggle("hidden",!isRace);
  $("slotPage").classList.toggle("hidden",!isSlot);
+ $("pusherPage").classList.toggle("hidden",!isPusher);
  $("arcadePage").classList.toggle("hidden",!isArcade);
  $("racePageTab").classList.toggle("active",isRace);
  $("slotPageTab").classList.toggle("active",isSlot);
+ $("pusherPageTab").classList.toggle("active",isPusher);
  $("arcadePageTab").classList.toggle("active",isArcade);
  $("racePageTab").setAttribute("aria-selected",String(isRace));
  $("slotPageTab").setAttribute("aria-selected",String(isSlot));
+ $("pusherPageTab").setAttribute("aria-selected",String(isPusher));
  $("arcadePageTab").setAttribute("aria-selected",String(isArcade));
  if(isSlot) updateSlotControls();
  if(isRace && typeof horseRenderer!=="undefined" && horseRenderer){ makeHorse3D(); }
+ if(isPusher) requestAnimationFrame(initPusher3D);
 }
 
 
@@ -439,8 +481,340 @@ function finishSlot(){
 }
 
 
+
+// --- 3Dコインプッシャー ---
+let pusherRenderer=null,pusherScene=null,pusherCamera=null,pusherPlate=null,pusherCoins=[];
+let pusherCoinGeometry=null,pusherCoinMaterial=null,pusherCoinFaceMaterial=null,pusherFaceTexture=null;
+let pusherThreeReady=false,pusherLoopActive=false,pusherDeckInitialized=false,pusherBusy=false,pusherPendingDrop=null,pusherStroke=null;
+let pusherFallen=0,pusherTrayCoins=[],pusherLastWidth=0;
+let pusherSelectedX=0,pusherSelectedZ=1.65,pusherPlacementMarker=null,pusherPlacementEventsBound=false;
+function makePusherFaceTexture(){
+ const c=document.createElement("canvas");c.width=128;c.height=128;
+ const x=c.getContext("2d");
+ const g=x.createRadialGradient(42,35,4,64,64,62);
+ g.addColorStop(0,"#fff4a8");g.addColorStop(.45,"#e9b83a");g.addColorStop(1,"#9b5d12");
+ x.fillStyle=g;x.beginPath();x.arc(64,64,60,0,Math.PI*2);x.fill();
+ x.strokeStyle="#fff0a0";x.lineWidth=5;x.beginPath();x.arc(64,64,50,0,Math.PI*2);x.stroke();
+ x.strokeStyle="#9b6518";x.lineWidth=2;x.beginPath();x.arc(64,64,40,0,Math.PI*2);x.stroke();
+ x.fillStyle="#fff0a0";x.font="bold 15px Arial";x.textAlign="center";x.fillText("MEDAL",64,38);
+ x.fillStyle="#70420c";x.font="bold 48px Arial";x.fillText("1",64,82);
+ x.fillStyle="#fff2b7";x.font="bold 12px Arial";x.fillText("GOLD",64,101);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function pusherTextTexture(title,subtitle){
+ const c=document.createElement("canvas");c.width=1024;c.height=256;
+ const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,"#441319");g.addColorStop(.5,"#9b242a");g.addColorStop(1,"#3d1018");
+ x.fillStyle=g;x.fillRect(0,0,1024,256);
+ x.strokeStyle="#e8c15b";x.lineWidth=13;x.strokeRect(10,10,1004,236);
+ x.textAlign="center";x.textBaseline="middle";x.fillStyle="#ffe28a";x.font="bold 94px Georgia";x.fillText(title,512,112);
+ x.fillStyle="#fff0c0";x.font="bold 30px sans-serif";x.fillText(subtitle,512,198);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function pusherBox(parent,w,h,d,x,y,z,material){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m;
+}
+function createPusherCoin(x,z,y=.19,rotation=0){
+ const group=new THREE.Group();
+ const disc=new THREE.Mesh(pusherCoinGeometry,pusherCoinMaterial);group.add(disc);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(.48,.48),pusherCoinFaceMaterial);
+ face.rotation.x=-Math.PI/2;face.position.y=.052;group.add(face);
+ group.position.set(x,y,z);group.rotation.y=rotation;
+ pusherScene.add(group);
+ const coin={group,falling:false,vy:0,fallAge:0,stored:false};
+ pusherCoins.push(coin);return coin;
+}
+function createPusherBrickWall(){
+ const mortar=new THREE.MeshStandardMaterial({color:0x3b2020,roughness:1});
+ pusherBox(pusherScene,9.4,5.4,.32,0,2.75,-4.85,mortar);
+ const brickColors=[0x8d2924,0xa3332b,0x74211f,0xc04b3b,0x9c302a];
+ const mats=brickColors.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.92}));
+ for(let row=0;row<12;row++){
+  for(let col=0;col<11;col++){
+   const offset=row%2?.34:0;
+   const x=-4.45+col*.86+offset;
+   if(x>4.5)continue;
+   const b=new THREE.Mesh(new THREE.BoxGeometry(.78,.34,.18),mats[(row*3+col*2)%mats.length]);
+   b.position.set(x,.55+row*.43,-4.62);pusherScene.add(b);
+  }
+ }
+}
+
+function updatePusherPlaceLabel(){
+ const xText=pusherSelectedX<-1.15?"左":pusherSelectedX>1.15?"右":"中央";
+ const zText=pusherSelectedZ<.65?"奥":pusherSelectedZ>2.65?"手前":"中央";
+ const label=$("pusherPlaceLabel");
+ if(label)label.textContent=`投入位置：${xText}・${zText}`;
+}
+function setPusherPlacement(x,z){
+ pusherSelectedX=Math.max(-3.65,Math.min(3.65,x));
+ pusherSelectedZ=Math.max(-.45,Math.min(3.72,z));
+ if(pusherPlacementMarker){
+  pusherPlacementMarker.position.set(pusherSelectedX,.235,pusherSelectedZ);
+  pusherPlacementMarker.visible=true;
+ }
+ updatePusherPlaceLabel();
+}
+function choosePusherPlacement(event){
+ if(!pusherThreeReady||!pusherCamera||!pusherRenderer)return;
+ const canvas=$("pusher3d"),rect=canvas.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ const pointer=new THREE.Vector2(
+  ((event.clientX-rect.left)/rect.width)*2-1,
+  -((event.clientY-rect.top)/rect.height)*2+1
+ );
+ const raycaster=new THREE.Raycaster();
+ raycaster.setFromCamera(pointer,pusherCamera);
+ const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.19);
+ const hit=new THREE.Vector3();
+ if(!raycaster.ray.intersectPlane(plane,hit))return;
+ if(hit.x < -3.75 || hit.x > 3.75 || hit.z < -.55 || hit.z > 3.78)return;
+ setPusherPlacement(hit.x,hit.z);
+ $("pusherResult").textContent="投入位置を選びました。金色のマーカーを確認してコインを投入してね。";
+}
+function resetPusherPlacement(){
+ setPusherPlacement(0,1.65);
+ $("pusherResult").textContent="投入位置を中央に戻しました。台をクリックして好きな場所に変更できます。";
+}
+
+function initPusher3D(){
+ const canvas=$("pusher3d");
+ if(!canvas)return;
+ if(!window.THREE){
+  $("pusherResult").textContent="3D表示にはインターネット接続が必要です。";
+  return;
+ }
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(w<10||h<10){requestAnimationFrame(initPusher3D);return;}
+ if(!pusherRenderer){
+  pusherRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
+  pusherRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+  pusherRenderer.setClearColor(0x15191e,1);
+  pusherRenderer.shadowMap.enabled=true;
+  pusherRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  if("ACESFilmicToneMapping" in THREE)pusherRenderer.toneMapping=THREE.ACESFilmicToneMapping;
+  pusherScene=new THREE.Scene();pusherScene.background=new THREE.Color(0x15191e);
+  pusherCamera=new THREE.PerspectiveCamera(39,w/h,.1,100);
+  pusherCamera.position.set(0,10.7,14.8);pusherCamera.lookAt(0,.65,-.35);
+  pusherScene.add(new THREE.HemisphereLight(0xffe9c2,0x293a45,2.1));
+  const keyLight=new THREE.DirectionalLight(0xffe0a0,2.7);keyLight.position.set(-5,11,7);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);pusherScene.add(keyLight);
+  const fill=new THREE.PointLight(0xff463d,38,14);fill.position.set(-3,3,-3.7);pusherScene.add(fill);
+  const blue=new THREE.PointLight(0x4c9bd0,22,13);blue.position.set(4,3,1);pusherScene.add(blue);
+
+  const black=new THREE.MeshStandardMaterial({color:0x171c21,metalness:.72,roughness:.32});
+  const steel=new THREE.MeshStandardMaterial({color:0x87939a,metalness:.8,roughness:.25});
+  const gold=new THREE.MeshStandardMaterial({color:0xd7a638,metalness:.78,roughness:.24});
+  const darkFloor=new THREE.MeshStandardMaterial({color:0x231d2b,metalness:.26,roughness:.55});
+  const burgundy=new THREE.MeshStandardMaterial({color:0x4b1826,metalness:.18,roughness:.52});
+  const glass=new THREE.MeshPhysicalMaterial({color:0x9fd8e4,transparent:true,opacity:.13,roughness:.08,metalness:.1,depthWrite:false});
+  const trimRed=new THREE.MeshStandardMaterial({color:0x7e2028,metalness:.45,roughness:.42});
+
+  // Cabinet base and deep playing field.
+  pusherBox(pusherScene,10.2,.55,10.5,0,-.42,-.05,black);
+  pusherBox(pusherScene,8.85,.18,9.25,0,-.05,-.1,darkFloor);
+  pusherBox(pusherScene,8.3,.12,8.8,0,.08,-.15,burgundy);
+  // Gold frame rails and glass guards.
+  for(const side of [-1,1]){
+   pusherBox(pusherScene,.16,1.65,9.4,side*4.38,.88,-.12,steel);
+   pusherBox(pusherScene,.1,1.55,9.2,side*4.23,.86,-.1,glass);
+   pusherBox(pusherScene,.19,.18,9.4,side*4.35,1.75,-.12,gold);
+   for(let z=-4.45;z<=4.3;z+=2.2)pusherBox(pusherScene,.23,1.95,.24,side*4.38,.88,z,black);
+  }
+  // Back brick wall and illuminated marquee.
+  createPusherBrickWall();
+  pusherBox(pusherScene,8.8,.65,.42,0,5.35,-4.67,black);
+  const signMat=new THREE.MeshStandardMaterial({map:pusherTextTexture("MEDAL PUSHER","PUSH YOUR LUCK!"),roughness:.45,metalness:.18,emissive:0x4b1c08,emissiveIntensity:.35});
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(7.7,.92),signMat);sign.position.set(0,5.2,-4.43);pusherScene.add(sign);
+  // A dark central runway and a coin chute at the rear.
+  pusherBox(pusherScene,1.4,.025,7.5,0,.17,-.1,black);
+  pusherBox(pusherScene,1.0,.12,1.1,0,.3,-1.12,steel);
+  pusherBox(pusherScene,.82,.07,.9,0,.39,-1.12,black);
+  // Front collection tray with bright gold lip.
+  pusherBox(pusherScene,8.4,.22,.72,0,-.16,4.8,black);
+  pusherBox(pusherScene,8.45,.1,.09,0,-.02,4.42,gold);
+  pusherBox(pusherScene,.12,.4,.82,-4.1,.1,4.75,steel);
+  pusherBox(pusherScene,.12,.4,.82,4.1,.1,4.75,steel);
+  // Prize tray label.
+  const trayMat=new THREE.MeshStandardMaterial({map:pusherTextTexture("WIN TRAY","COLLECTED MEDALS"),roughness:.6});
+  const traySign=new THREE.Mesh(new THREE.PlaneGeometry(3.9,.55),trayMat);traySign.position.set(0,.1,5.16);pusherScene.add(traySign);
+
+  // Coin materials/geometries shared by every medal.
+  pusherCoinGeometry=new THREE.CylinderGeometry(.31,.31,.095,32);
+  pusherCoinMaterial=gold;
+  pusherFaceTexture=makePusherFaceTexture();
+  pusherCoinFaceMaterial=new THREE.MeshStandardMaterial({map:pusherFaceTexture,transparent:true,roughness:.5,metalness:.3,side:THREE.DoubleSide});
+  // Pusher sled, moving forward and backward.
+  pusherPlate=new THREE.Group();
+  pusherBox(pusherPlate,8.0,.22,1.1,0,0,0,steel);
+  pusherBox(pusherPlate,8.12,.15,.12,0,.13,.52,gold);
+  pusherBox(pusherPlate,7.8,.07,.08,0,.14,-.5,black);
+  for(let x=-3.4;x<=3.4;x+=.85)pusherBox(pusherPlate,.055,.16,.9,x,.15,-.03,gold);
+  pusherPlate.position.set(0,.29,-2.45);pusherScene.add(pusherPlate);
+  pusherPlacementMarker=new THREE.Mesh(
+   new THREE.RingGeometry(.29,.43,40),
+   new THREE.MeshBasicMaterial({color:0xffdf67,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false})
+  );
+  pusherPlacementMarker.rotation.x=-Math.PI/2;
+  pusherPlacementMarker.position.set(pusherSelectedX,.235,pusherSelectedZ);
+  pusherPlacementMarker.renderOrder=10;
+  pusherScene.add(pusherPlacementMarker);
+  // Side decorations and warm bulbs.
+  for(let x=-3.75;x<=3.75;x+=.75){
+   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshStandardMaterial({color:0xffd66b,emissive:0xffa21a,emissiveIntensity:1.4}));
+   bulb.position.set(x,4.68,-4.4);pusherScene.add(bulb);
+  }
+  // A subtle top-down viewing angle keeps the full medal bed visible.
+  pusherThreeReady=true;pusherLastWidth=w;
+ }else{
+  pusherCamera.aspect=w/h;pusherCamera.updateProjectionMatrix();
+ }
+ pusherRenderer.setSize(w,h,false);
+ if(!pusherPlacementEventsBound){
+  canvas.addEventListener("pointerdown",choosePusherPlacement);
+  pusherPlacementEventsBound=true;
+ }
+ if(pusherPlacementMarker)pusherPlacementMarker.position.set(pusherSelectedX,.235,pusherSelectedZ);
+ updatePusherPlaceLabel();
+ if(!pusherLoopActive){pusherLoopActive=true;requestAnimationFrame(renderPusher3D);}
+ if(!pusherDeckInitialized){resetPusherDeck();pusherDeckInitialized=true;}
+ if(!gameOver&&!pusherBusy)$("pusherDropBtn").disabled=false;
+}
+
+window.addEventListener("resize",()=>{
+ if(!pusherThreeReady||!pusherRenderer)return;
+ const page=$("pusherPage"),canvas=$("pusher3d");
+ if(page&&page.style.display!=="none"&&canvas){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(w>10&&h>10){pusherCamera.aspect=w/h;pusherCamera.updateProjectionMatrix();pusherRenderer.setSize(w,h,false);}
+ }
+});
+function resetPusherDeck(){
+ if(!pusherThreeReady)return;
+ pusherCoins.forEach(c=>pusherScene.remove(c.group));
+ pusherTrayCoins.forEach(c=>pusherScene.remove(c));
+ pusherCoins=[];pusherTrayCoins=[];
+ pusherFallen=0;
+ $("pusherFallen").textContent="0";
+ // 6 columns x 4 rows of medals, staggered like a real cabinet coin bed.
+ for(let row=0;row<4;row++){
+  for(let col=0;col<6;col++){
+   const x=-2.55+col*1.02+(row%2)*.14+(Math.random()-.5)*.12;
+   const z=.55+row*.88+(Math.random()-.5)*.12;
+   createPusherCoin(x,z,.19+((row+col)%7===0?.095:0),Math.random()*.22);
+  }
+ }
+ // A few overlapping stacks make the crowded coin shelf feel deeper.
+ [[-1.95,1.45],[-.95,2.35],[.15,1.55],[1.25,2.9],[2.2,1.9],[-.1,3.35]].forEach(([x,z])=>{
+  createPusherCoin(x+.12,z+.05,.52,Math.random()*.3);
+ });
+ if(pusherPlate)pusherPlate.position.z=-2.45;
+}
+function renderPusher3D(now){
+ if(!pusherRenderer||!pusherThreeReady||gameOver)return;
+ // 押し板は、一般的なコインプッシャーのように自動で前後に動き続ける。
+ if(pusherPlate){
+  if(!pusherStroke)pusherStroke={start:now,duration:1900,pushed:false};
+  const t=Math.min(1,(now-pusherStroke.start)/pusherStroke.duration);
+  if(t<.5){
+   const u=t*2,e=1-Math.pow(1-u,2);
+   pusherPlate.position.z=-2.45+1.55*e;
+  }else{
+   const u=(t-.5)*2,e=u*u;
+   pusherPlate.position.z=-.9-1.55*e;
+  }
+  if(t>=.5&&!pusherStroke.pushed){
+   pusherStroke.pushed=true;pushPusherCoins();
+  }
+  if(t>=1)pusherStroke={start:now,duration:1900,pushed:false};
+ }
+ // Newly inserted coin falls from the chute onto the moving shelf.
+ if(pusherPendingDrop){
+  const t=Math.min(1,(now-pusherPendingDrop.start)/pusherPendingDrop.duration);
+  pusherPendingDrop.coin.group.position.y=1.65-(1.65-.19)*(1-Math.pow(1-t,2));
+  if(t>=1){
+   pusherPendingDrop=null;
+   pusherBusy=false;
+   if(!gameOver)$("pusherDropBtn").disabled=false;
+  }
+ }
+ // Coins which crossed the front edge tumble into the visible collection tray.
+ for(let i=pusherCoins.length-1;i>=0;i--){
+  const c=pusherCoins[i];
+  if(!c.falling)continue;
+  c.vy-=.018;c.group.position.y+=c.vy;c.group.position.z+=.018;
+  c.group.rotation.x+=.09;c.group.rotation.z+=.045;
+  c.fallAge++;
+  if(c.group.position.y<-.32){
+   pusherScene.remove(c.group);pusherCoins.splice(i,1);
+   pusherFallen++;
+   $("pusherFallen").textContent=String(pusherFallen);
+   // 落下口に落ちたメダルは1枚につき1コイン返却。上限やラウンド精算は設けない。
+   const repaid=creditMedals(1);
+   $("pusherResult").textContent=`メダルが落下！ 1コイン返却${repaid>0?`（借金を${repaid}枚返済）`:""}`;
+   // Show returned medals piling up in the front tray.
+   if(pusherTrayCoins.length<28){
+    const trayCoin=createPusherCoinForTray(pusherTrayCoins.length);
+    pusherTrayCoins.push(trayCoin);
+   }
+  }
+ }
+ pusherRenderer.render(pusherScene,pusherCamera);
+ requestAnimationFrame(renderPusher3D);
+}
+function createPusherCoinForTray(index){
+ const g=new THREE.Group();
+ const disc=new THREE.Mesh(pusherCoinGeometry,pusherCoinMaterial);g.add(disc);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(.48,.48),pusherCoinFaceMaterial);face.rotation.x=-Math.PI/2;face.position.y=.052;g.add(face);
+ const col=index%7,row=Math.floor(index/7);
+ g.position.set(-2.75+col*.9,-.03+row*.105,4.72+row*.18);g.rotation.y=index*.35;
+ pusherScene.add(g);return g;
+}
+function pushPusherCoins(){
+ // The plate nudges the front bank; coins reaching the lip fall into the return tray.
+ const frontLip=4.08;
+ pusherCoins.forEach(c=>{
+  if(c.falling)return;
+  const p=c.group.position;
+  if(p.z>-.95){
+   p.z+=.115+Math.random()*.105;
+   p.x+=((Math.random()-.5)*.045);
+   c.group.rotation.y+=(Math.random()-.5)*.08;
+   if(p.z>=frontLip){
+    c.falling=true;c.vy=.012;c.fallAge=0;
+   }
+  }
+ });
+}
+function beginPusherStroke(){
+ pusherBusy=true;pusherStroke={start:performance.now(),duration:1050,pushed:false};
+}
+function dropPusherCoin(){
+ if(pusherBusy||gameOver)return;
+ if(!pusherThreeReady){
+  initPusher3D();
+  if(!pusherThreeReady){
+   $("pusherResult").textContent="3D台を準備中です。少し待ってからもう一度押してください。";
+   return;
+  }
+ }
+ if(!canPayArcade(1,"コインプッシャー"))return;
+ pusherBusy=true;
+ pusherDrops++;
+ $("pusherCount").textContent=String(pusherDrops);
+ $("pusherDropBtn").disabled=true;
+ const x=pusherSelectedX;
+ const z=pusherSelectedZ;
+ const coin=createPusherCoin(x,z,1.65,Math.random()*.3);
+ pusherPendingDrop={coin,start:performance.now(),duration:360};
+ $("pusherResult").textContent=`1コイン投入！ 累計 ${pusherDrops} 枚。落下したメダルは1枚ずつ返却されます。`;
+}
+function stopPusherGame(){
+ pusherBusy=false;pusherPendingDrop=null;
+ if($("pusherDropBtn"))$("pusherDropBtn").disabled=true;
+}
+
 // --- メダルゲームセンター：同じメダル残高を使い、賞金は借金返済を優先 ---
-let pusherActive=false,pusherDrops=0,moleActive=false,moleScore=0,moleSeconds=12,moleTimerId=null,moleSpawnId=null,moleUp=-1,moleGold=false,diceChoice=3;
+let pusherDrops=0,moleActive=false,moleScore=0,moleSeconds=12,moleTimerId=null,moleSpawnId=null,moleUp=-1,moleGold=false,diceChoice=3;
 function canPayArcade(cost,label){
  if(gameOver)return false;
  if(medals<cost){
@@ -468,30 +842,7 @@ function playBingo(){
  const payout=[0,2,6,20,50,120][hits];
  arcadePrize(payout,"bingoResult",`${hits}個一致！ ${payout}枚払い戻し（参加料3枚）`);
 }
-function startPusher(){
- if(pusherActive||!canPayArcade(5,"コインプッシャー"))return;
- pusherActive=true;pusherDrops=0;
- $("pusherCount").textContent="投入 0 / 5";
- $("pusherResult").textContent="メダルを5回投入しよう！";
- $("pusherStartBtn").disabled=true;$("pusherDropBtn").disabled=false;
- $("pusherShelf").style.transform="translateY(0)";
- $("pusherShelf").innerHTML="<span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span>";
-}
-function dropPusherCoin(){
- if(!pusherActive||gameOver)return;
- pusherDrops++;
- $("pusherCount").textContent=`投入 ${pusherDrops} / 5`;
- const shelf=$("pusherShelf");
- shelf.style.transform=pusherDrops%2?"translateY(9px)":"translateY(0)";
- const coins=[...shelf.children];if(coins.length)coins[pusherDrops-1].textContent="⬇️";
- if(pusherDrops>=5){
-  pusherActive=false;$("pusherDropBtn").disabled=true;$("pusherStartBtn").disabled=false;
-  const r=Math.random(),prize=r<.25?0:r<.70?3:r<.95?6:12;
-  if(prize)arcadePrize(prize,"pusherResult",`押し出された！ ${prize}枚獲得！（参加料5枚）`);
-  else $("pusherResult").textContent="今回はメダルが落ちなかった… 次こそ！";
-  $("pusherCount").textContent="投入完了！";
- }
-}
+
 function spawnMole(){
  if(!moleActive||gameOver)return;
  const holes=[...$("moleGrid").querySelectorAll("button")];
@@ -699,7 +1050,8 @@ $("slotSpinBtn").onclick=spinSlot;
 $("restartGameBtn").onclick=()=>window.location.reload();
 $("racePageTab").onclick=()=>showGamePage("race");$("slotPageTab").onclick=()=>showGamePage("slot");
 $("arcadePageTab").onclick=()=>showGamePage("arcade");
-$("pusherStartBtn").onclick=startPusher;$("pusherDropBtn").onclick=dropPusherCoin;
+$("pusherDropBtn").onclick=dropPusherCoin;
+$("pusherCenterBtn").onclick=resetPusherPlacement;
 $("bingoPlayBtn").onclick=playBingo;
 $("moleStartBtn").onclick=startMoles;
 $("rouletteRedBtn").onclick=()=>playArcadeRoulette("red");
