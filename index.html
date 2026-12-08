@@ -149,13 +149,14 @@ header{
 .casino-table-panel{background:#17251e;border:1px solid #66764f;border-radius:13px;padding:13px;min-width:0}
 .casino-outside-bets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 14px}
 .casino-outside-bets button{padding:8px 4px;font-size:12px;font-weight:800}
-.casino-outside-bets button.selected,.casino-number.selected{outline:3px solid #ffe17a;background:#d2a13a;color:#251907}
+.casino-outside-bets button.has-bet,.casino-number.has-bet{outline:2px solid #ffe17a;box-shadow:0 0 0 2px #7b5a1b inset;position:relative}
+.casino-outside-bets button.has-bet:after,.casino-number.has-bet:after{content:attr(data-bet-count);position:absolute;right:-4px;top:-7px;min-width:18px;height:18px;padding:0 3px;border-radius:10px;background:#ffe17a;color:#241a08;font-size:11px;line-height:18px;text-align:center;font-weight:1000;box-shadow:0 1px 4px #0009}
 .casino-number-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:8px 0}
 .casino-number{padding:7px 0;min-width:0;border-radius:5px;font-weight:900;font-size:12px;color:white;border:1px solid #a68b52}
 .casino-number.red{background:#a72830}
 .casino-number.black{background:#111820}
 .casino-number.green{background:#177444;grid-column:span 12}
-.casino-selected{padding:8px 10px;border-radius:8px;background:#0f1b15;color:#ffe18a;font-weight:900;margin:10px 0}
+.casino-bet-summary{padding:10px;border-radius:8px;background:#0f1b15;color:#ffe18a;font-weight:800;margin:10px 0;line-height:1.7;min-height:56px}
 .casino-wager{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .casino-wager button{font-weight:900}
 .casino-roulette-result{min-height:50px;margin-top:11px;background:#0f1b15;border-radius:8px;padding:10px;color:#ffe27a;font-weight:900;line-height:1.5}
@@ -219,7 +220,7 @@ header{
  </div>
 </section>
 <div id="racePage" class="tabpage">
-<section class="panel"><div class="bar"><b>出馬表・レース条件</b><div class="row"><span class="pill" id="weather">☀ 晴れ</span><span class="pill" id="distance">1600m</span><span class="pill">6頭立て</span><span class="pill">右回り</span></div></div><div class="horseinfo" id="horseInfo"></div><p class="small">脚質・体型・印・直近戦績・調子を見て予想。内部能力は非公開です。</p></section>
+<section class="panel"><div class="bar"><b>出馬表・レース条件</b><div class="row"><span class="pill" id="weather">☀ 晴れ</span><span class="pill" id="distance">1600m</span><span class="pill">6頭立て</span><span class="pill">右回り</span></div></div><div class="horseinfo" id="horseInfo"></div><p class="small">倍率は能力・スタミナ・調子・脚質・距離・天候・コーナー適性を反映し、レース展開を3,500回試算して算出。馬連は1・2着の組み合わせになる確率で計算します。払い戻し＝BET枚数×倍率（理論払戻率は約90％）。応援アイテム使用時は表示オッズより有利になる場合があります。</p></section>
 
 
 <div class="grid">
@@ -267,7 +268,7 @@ header{
    <b style="font-size:20px;color:#ffda67">🪙 コインプッシャー</b>
    <span class="pill">1枚投入＝1コイン・落下枚数をそのまま返却</span>
   </div>
-  <p class="small">3D台の上をクリックして投入位置を選択。コインは重力で落ち、台の摩擦・コイン同士の衝突・押し板との接触で動きます。中央手前の金色ポケットに入るとジャックポット100枚！</p>
+  <p class="small">3D台の上をクリックして投入位置を選択。コインは重力で落ち、台の摩擦・コイン同士の衝突・押し板との接触で動きます。中央手前の金色ポケットに入ると、通常の落下1枚に加えてジャックポット100枚！</p>
   <div class="pusher-standalone-card">
 <section class="arcade-card">
     
@@ -277,7 +278,7 @@ header{
      <div class="pusher-3d-hud">
       <span>投入 <b id="pusherCount">0</b> 枚</span>
       <span>落下 <b id="pusherFallen">0</b> 枚</span>
-      <span class="jackpot-hud">💎 JACKPOT <b>100枚</b> ／ 入賞 <b id="pusherJackpotCount">0</b>回</span>
+      <span class="jackpot-hud">💎 JACKPOT当選 <b>+100枚</b> ／ <b id="pusherJackpotCount">0</b>回</span>
      </div>
     </div>
     <div class="pusher-placement-row">
@@ -287,7 +288,7 @@ header{
     <div class="row pusher-controls">
      <button id="pusherDropBtn" class="gold">⬇ 選んだ場所に1枚投入（1コイン）</button>
     </div>
-    <div class="small">① 3Dの台の上をクリックして置き場所を選ぶ　② 金色の丸印を確認　③「選んだ場所に1枚投入」を押す。押し板は自動で前後に動きます。</div>
+    <div class="small">① マウスを3Dの台の上で動かす　② 金色の丸印がカーソルについてくる　③ 好きな場所で「1枚投入」を押す。押し板は自動で前後に動きます。</div>
     <div class="arcade-result" id="pusherResult">コインを投入して、押し出されるメダルを狙おう！</div>
    </section>
   </div>
@@ -374,7 +375,7 @@ header{
    <b style="font-size:20px;color:#ffda67">🎡 カジノルーレット</b>
    <span class="pill">ヨーロピアン式・0〜36</span>
   </div>
-  <p class="small">0が1つあるヨーロピアン式ルーレットです。数字・赤黒・奇偶・大小・ダズン・コラムに賭けられます。0は緑で、0に直接賭けた場合だけ当たりです。</p>
+  <p class="small">0が1つあるヨーロピアン式ルーレットです。賭けたい場所をタップするたびに1枚BETされ、数字・赤黒・奇偶・大小・ダズン・コラムへ複数同時に賭けられます。0は緑で、0に直接賭けた場合だけ当たりです。</p>
   <div class="casino-roulette-layout">
    <div class="casino-wheel-panel">
     <div class="casino-pointer">▼</div>
@@ -385,7 +386,7 @@ header{
     <div class="casino-last-result" id="casinoLastResult">結果：--</div>
    </div>
    <div class="casino-table-panel">
-    <b>① 賭け方を選ぶ</b>
+    <b>① 好きな場所をタップして1枚ずつBET（複数OK）</b>
     <div class="casino-outside-bets" id="casinoOutsideBets">
      <button type="button" data-rtype="red">🔴 赤</button>
      <button type="button" data-rtype="black">⚫ 黒</button>
@@ -402,19 +403,12 @@ header{
     </div>
     <b>② 数字に直接賭ける（0〜36）</b>
     <div class="casino-number-grid" id="casinoNumberGrid"></div>
-    <div class="casino-selected" id="casinoSelectedBet">選択中：🔴 赤</div>
+    <div class="casino-bet-summary" id="casinoBetSummary">BET中：まだ賭けていません。<br>タップ1回につき1枚BETできます。</div>
     <div class="casino-wager">
-     <label for="casinoRouletteStake">賭ける枚数</label>
-     <select id="casinoRouletteStake">
-      <option value="1">1枚</option>
-      <option value="5" selected>5枚</option>
-      <option value="10">10枚</option>
-      <option value="20">20枚</option>
-      <option value="50">50枚</option>
-     </select>
-     <button type="button" id="casinoRouletteSpinBtn" class="gold">🎡 ルーレットを回す</button>
+     <button type="button" id="casinoRouletteClearBtn">↩ BETを全部取り消す</button>
+     <button type="button" id="casinoRouletteSpinBtn" class="gold" disabled>🎡 まとめてルーレットを回す</button>
     </div>
-    <div class="casino-roulette-result" id="casinoRouletteResult" aria-live="polite">賭け方を選んでルーレットを回そう！</div>
+    <div class="casino-roulette-result" id="casinoRouletteResult" aria-live="polite">好きな場所をタップしてBETし、まとめて回そう！</div>
    </div>
   </div>
   <section class="casino-paytable">
@@ -424,7 +418,7 @@ header{
     <span>赤・黒・奇数・偶数・大小：<b>2倍</b></span>
     <span>ダズン・コラム：<b>3倍</b></span>
    </div>
-   <p class="small">例：赤に10枚賭けて赤に止まると20枚払い戻し。17に1枚賭けて17に止まると36枚払い戻し。外れた場合は賭けた枚数を失います。</p>
+   <p class="small">例：赤を10回タップして赤に止まると20枚払い戻し。17を1回タップして17に止まると36枚払い戻し。外れた場合は賭けた枚数を失います。BETを全部取り消すと賭けた枚数が戻ります。</p>
   </section>
  </section>
 </div>
@@ -442,6 +436,7 @@ header{
 <script>
 const names=["チビィ","ノマール","ノッポン","ヨコヅナ","サクラ","キング"],styles=["逃げ","先行","差し","追込","先行","差し"],body=["小柄","標準","長身","大型","標準","大型"];
 let medals=50,debt=0,balls=0,items=0,itemType="",targetHorse=null,mode="win",bets={},selected=null,seconds=30,timer=null,running=false,field=[],weather="晴れ",distance=1600,gameOver=false;
+let raceForecast={win:[],quinella:{}};
 const $=id=>document.getElementById(id);const key=(a,b)=>mode==="win"?String(a):[a,b].sort((x,y)=>x-y).join("-");
 function initRace(){
  // レース受付中は前のレースの馬をコース上に残さない。
@@ -456,41 +451,72 @@ function initRace(){
   const mood=moods[Math.floor(Math.random()*moods.length)];
   return {name:n,style:styles[i],body:body[i],mood,moodFactor:moodFactors[mood],ability:.82+Math.random()*.36,stamina:.8+Math.random()*.4,corner:.8+Math.random()*.4,form:.9+Math.random()*.2,progress:0,phase:Math.random()*6.28};
  });
+ raceForecast=calculateRaceForecast();
  const chances=winProbabilities();
+ const markOrder=chances.map((value,index)=>index).sort((a,b)=>chances[b]-chances[a]);
+ const markLabels=["◎","○","▲","△","・","・"],horseMarks=Array(6);
+ markOrder.forEach((horseIndex,rank)=>horseMarks[horseIndex]=markLabels[rank]);
  const moodLabels={"絶好調":"🔥 絶好調","好調":"😊 好調","普通":"🙂 普通","やや不調":"😐 やや不調","不調":"💤 不調"};
  const moodColors={"絶好調":"#f5c34b","好調":"#8bd18a","普通":"#b9d2e8","やや不調":"#e7b56e","不調":"#e78a83"};
  $("horseInfo").innerHTML=field.map((h,i)=>{
   const moodPercent=Math.round((h.moodFactor-1)*100);
   const moodEffect=moodPercent>0?`+${moodPercent}%`:moodPercent<0?`${moodPercent}%`:"±0%";
-  return `<div><b style="font-size:15px;color:#ffdf76">${i+1}番 ${h.name}</b><br>${h.body}・${h.style}<br>調子：<b style="color:${moodColors[h.mood]}">${moodLabels[h.mood]}</b> <span class="small">速度 ${moodEffect}</span><br>推定1着確率：<b>${(chances[i]*100).toFixed(1)}%</b><br>印：${["◎","○","▲","△","・","・"][i]}　前走：${[1,2,3,4,5,6][Math.floor(Math.random()*6)]}着</div>`;
+  return `<div><b style="font-size:15px;color:#ffdf76">${i+1}番 ${h.name}</b><br>${h.body}・${h.style}<br>調子：<b style="color:${moodColors[h.mood]}">${moodLabels[h.mood]}</b> <span class="small">速度 ${moodEffect}</span><br>推定1着確率：<b>${(chances[i]*100).toFixed(1)}%</b> ／ 単勝 <b>${oddsFor(i).toFixed(1)}倍</b><br>予想印：${horseMarks[i]}</div>`;
  }).join("");
  bets={};selected=null;mode="win";setMode("win");seconds=30;renderBets();startTimer();
 }
-function expectedHorseStrength(h){
- let score=h.ability*h.stamina*h.form*h.moodFactor*(.75+.25*h.corner);
- if(distance===1000)score*=["逃げ","先行"].includes(h.style)?1.06:.98;
- else score*=["差し","追込"].includes(h.style)?1.05:.98;
- if(weather==="雨")score*=h.ability<1?1.02:.985;
- return Math.max(.05,score);
+// レース本番と同じ脚質・距離・天候・コーナー条件で、走りのブレを含む展開を多数回試算する。
+function normalRandom(){
+ const u=Math.max(1e-9,Math.random()),v=Math.random();
+ return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
 }
-function winProbabilities(){
- if(!field.length)return [];
- const scores=field.map(expectedHorseStrength);
- const total=scores.reduce((sum,v)=>sum+v,0)||1;
- return scores.map(v=>v/total);
+function sampleRaceFactor(){
+ // 発馬や当日の走りのブレ（平均1.00、標準偏差約16％）。極端な値は制限する。
+ return Math.max(.60,Math.min(1.40,1+normalRandom()*.16));
 }
-function oddsFor(a,b=null){
- const probabilities=winProbabilities();
- let probability;
- if(b===null){
-  probability=probabilities[a]||1/6;
- }else{
-  const sameHorseChance=probabilities.reduce((sum,p)=>sum+p*p,0);
-  probability=(2*(probabilities[a]||0)*(probabilities[b]||0))/Math.max(.1,1-sameHorseChance);
+function simulatedRanking(raceFactors){
+ const progress=Array(6).fill(0),finishTimes=Array(6).fill(Infinity);
+ // 50ms刻み相当。実際のレース進行と同じ係数でゴール時刻を推定する。
+ for(let step=0;step<520;step++){
+  for(let i=0;i<6;i++){
+   if(Number.isFinite(finishTimes[i]))continue;
+   const h=field[i],p=progress[i];
+   let styleFactor=1;
+   if(distance===1000&&["逃げ","先行"].includes(h.style))styleFactor=1.08;
+   if(distance===1600&&["差し","追込"].includes(h.style))styleFactor=1.08;
+   const startFactor=h.style==="逃げ"&&p<.3?1.25:h.style==="追込"&&p<.65?.78:h.style==="差し"&&p>.62?1.28:1;
+   const corner=Math.abs(Math.sin(p*Math.PI*2))<.4?h.corner:1;
+   const weatherFactor=weather==="雨"?(h.ability<1?1.04:.97):1;
+   const increment=(1/380)*styleFactor*startFactor*corner*h.stamina*h.form*h.ability*h.moodFactor*weatherFactor*raceFactors[i];
+   progress[i]+=increment;
+   if(progress[i]>=1)finishTimes[i]=step+Math.max(0,(1-p)/increment);
+  }
+  if(finishTimes.every(Number.isFinite))break;
  }
- // 的中確率が低いほど必ず高いオッズになるよう、確率の逆数から算出する。
- const raw=.90/Math.max(.001,probability);
- return Math.max(1.1,Math.min(999,Math.round(raw*10)/10));
+ return field.map((h,i)=>({i,time:Number.isFinite(finishTimes[i])?finishTimes[i]:520+(1-progress[i])*1000}))
+  .sort((a,b)=>a.time-b.time).map(x=>x.i);
+}
+function calculateRaceForecast(){
+ const trials=3500,winCounts=Array(6).fill(0),pairCounts=Array.from({length:6},()=>Array(6).fill(0));
+ for(let t=0;t<trials;t++){
+  const ranking=simulatedRanking(field.map(()=>sampleRaceFactor()));
+  winCounts[ranking[0]]++;
+  const a=Math.min(ranking[0],ranking[1]),b=Math.max(ranking[0],ranking[1]);
+  pairCounts[a][b]++;
+ }
+ // 低確率でも倍率が無限大にならないよう、少量の平滑化を加える。
+ const win=winCounts.map(count=>(count+.5)/(trials+3));
+ const quinella={};
+ for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)quinella[`${i}-${j}`]=(pairCounts[i][j]+.5)/(trials+7.5);
+ return {win,quinella};
+}
+function winProbabilities(){return raceForecast.win.length===6?raceForecast.win:Array(6).fill(1/6)}
+function oddsFor(a,b=null){
+ const key=b===null?null:[a,b].sort((x,y)=>x-y).join("-");
+ const probability=b===null?(raceForecast.win[a]||1/6):(raceForecast.quinella[key]||1/15);
+ // 払い戻し＝賭け枚数×倍率。理論払戻率を約90％とし、0.1倍単位で切り下げる。
+ const raw=.90/Math.max(.0005,probability);
+ return Math.max(1.1,Math.min(999,Math.floor(raw*10)/10));
 }
 function oddsClass(o){return o<10?"white":o<100?"yellow":"red"}
 function cells(){let arr=[];if(mode==="win"){for(let i=0;i<6;i++)arr.push({k:String(i),a:i,b:null,label:`${i+1}番 ${field[i].name}`,odds:oddsFor(i)})}else{for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)arr.push({k:`${i}-${j}`,a:i,b:j,label:`${i+1}番－${j+1}番`,odds:oddsFor(i,j)})}return arr}
@@ -562,6 +588,8 @@ function triggerGameOver(threshold){
  updateSlotControls();
  $("gameOverDebt").textContent=debt;
  $("gameOverMessage").textContent=`借金が${threshold}枚に到達しました。100枚ごとの節目で行う「2分の1（50％）」のゲームオーバー判定に当たりました。`;
+ if(typeof updateCasinoRouletteBets==="function")updateCasinoRouletteBets();
+ $("casinoRouletteClearBtn").disabled=true;
  $("gameOverOverlay").classList.add("show");
 }
 function borrowMedals(amount,source){
@@ -756,12 +784,13 @@ function choosePusherPlacement(event){
  );
  const raycaster=new THREE.Raycaster();
  raycaster.setFromCamera(pointer,pusherCamera);
+ // カーソルから台の表面へ光線を伸ばし、交点にマーカーを置く。
  const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.19);
  const hit=new THREE.Vector3();
  if(!raycaster.ray.intersectPlane(plane,hit))return;
  if(hit.x < -3.75 || hit.x > 3.75 || hit.z < -.55 || hit.z > 3.78)return;
  setPusherPlacement(hit.x,hit.z);
- $("pusherResult").textContent="投入位置を選びました。金色のマーカーを確認してコインを投入してね。";
+ $("pusherResult").textContent="金色のマーカーがカーソルに追従中。好きな場所で「1枚投入」を押してね。";
 }
 function resetPusherPlacement(){
  setPusherPlacement(0,1.65);
@@ -828,6 +857,7 @@ function initPusher3D(){
    new THREE.TorusGeometry(.58,.05,10,48),
    new THREE.MeshStandardMaterial({color:0xffd34f,metalness:.72,roughness:.22,emissive:0x9b5a08,emissiveIntensity:.75})
   );
+  jackpotRing.userData.isJackpotRing=true;
   jackpotRing.rotation.x=Math.PI/2;jackpotRing.position.set(0,.205,4.08);pusherScene.add(jackpotRing);
   const jackpotSignMat=new THREE.MeshStandardMaterial({map:pusherTextTexture("JACKPOT","100 COINS"),roughness:.38,emissive:0x4b2705,emissiveIntensity:.45});
   const jackpotSign=new THREE.Mesh(new THREE.PlaneGeometry(2.35,.55),jackpotSignMat);
@@ -873,6 +903,9 @@ function initPusher3D(){
  }
  pusherRenderer.setSize(w,h,false);
  if(!pusherPlacementEventsBound){
+  // マウス移動に合わせて、投入位置リングを常時追従させる。
+  canvas.addEventListener("pointermove",choosePusherPlacement);
+  // タッチ端末でも、触れた位置へマーカーを合わせられるようにする。
   canvas.addEventListener("pointerdown",choosePusherPlacement);
   pusherPlacementEventsBound=true;
  }
@@ -1033,7 +1066,7 @@ function stepPusherPhysics(now){
    $("pusherFallen").textContent=String(pusherFallen);
    let message="メダルが落下！ 1コイン返却";
    if(c.jackpot&&!c.jackpotPaid){
-    c.jackpotPaid=true;pusherJackpotCount++;
+    c.jackpotPaid=true;pusherJackpotCount++;flashPusherJackpot();
     $("pusherJackpotCount").textContent=String(pusherJackpotCount);
     const paid=creditMedals(101); // 通常の落下1枚 + JACKPOT 100枚
     message=`💎 JACKPOT!! 100枚＋落下分1枚！${paid>0?` 借金を${paid}枚返済！`:""}`;
@@ -1047,6 +1080,14 @@ function stepPusherPhysics(now){
     pusherTrayCoins.push(trayCoin);
    }
   }
+ }
+}
+function flashPusherJackpot(){
+ if(!pusherPlacementMarker)return;
+ const ring=pusherScene&&pusherScene.children.find(o=>o.userData&&o.userData.isJackpotRing);
+ if(ring){
+  ring.material.emissiveIntensity=2.8;
+  setTimeout(()=>{if(ring.material)ring.material.emissiveIntensity=.75;},900);
  }
 }
 function renderPusher3D(now){
@@ -1208,41 +1249,68 @@ function rollDiceChallenge(){
 // --- European single-zero casino roulette ---
 const rouletteRedNumbers=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const rouletteWheelOrder=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-let selectedCasinoBet={type:"red",value:null,label:"🔴 赤"};
-let casinoRouletteSpinning=false,casinoWheelRotation=0,casinoRouletteTimeout=null;
+let casinoRouletteBets=[],casinoRouletteSpinning=false,casinoWheelRotation=0,casinoRouletteTimeout=null;
 function rouletteNumberColor(n){return n===0?"green":rouletteRedNumbers.has(n)?"red":"black";}
 function rouletteBetLabel(type,value){
  const labels={red:"🔴 赤",black:"⚫ 黒",odd:"奇数",even:"偶数",low:"1〜18",high:"19〜36",dozen1:"1st 12",dozen2:"2nd 12",dozen3:"3rd 12",column1:"1st COL",column2:"2nd COL",column3:"3rd COL"};
  return type==="number"?`数字 ${value}`:labels[type];
 }
+function rouletteBetKey(type,value){return type==="number"?`number:${value}`:type;}
+function getRouletteBet(type,value){return casinoRouletteBets.find(b=>b.key===rouletteBetKey(type,value));}
 function setupCasinoRoulette(){
  $("casinoWheelNumbers").innerHTML=rouletteWheelOrder.map((n,i)=>{
   const angle=i*360/rouletteWheelOrder.length;
   return `<span class="roulette-pocket ${rouletteNumberColor(n)}" style="transform:rotate(${angle}deg) translateY(-126px) rotate(${-angle}deg)">${n}</span>`;
  }).join("");
  $("casinoNumberGrid").innerHTML=[0,...Array.from({length:36},(_,i)=>i+1)].map(n=>
-  `<button type="button" class="casino-number ${rouletteNumberColor(n)} ${selectedCasinoBet.type==="number"&&selectedCasinoBet.value===n?"selected":""}" data-rnumber="${n}">${n}</button>`
+  `<button type="button" class="casino-number ${rouletteNumberColor(n)}" data-rnumber="${n}" aria-label="数字${n}に1枚BET">${n}</button>`
  ).join("");
  $("casinoOutsideBets").querySelectorAll("[data-rtype]").forEach(btn=>{
-  btn.classList.toggle("selected",selectedCasinoBet.type===btn.dataset.rtype);
- });
- updateCasinoBetLabel();
- $("casinoOutsideBets").querySelectorAll("[data-rtype]").forEach(btn=>{
-  btn.onclick=()=>selectCasinoBet(btn.dataset.rtype,null);
+  btn.setAttribute("aria-label",`${rouletteBetLabel(btn.dataset.rtype,null)}に1枚BET`);
+  btn.onclick=()=>addCasinoRouletteBet(btn.dataset.rtype,null);
  });
  $("casinoNumberGrid").querySelectorAll("[data-rnumber]").forEach(btn=>{
-  btn.onclick=()=>selectCasinoBet("number",Number(btn.dataset.rnumber));
+  btn.onclick=()=>addCasinoRouletteBet("number",Number(btn.dataset.rnumber));
  });
+ $("casinoRouletteClearBtn").onclick=clearCasinoRouletteBets;
+ updateCasinoRouletteBets();
 }
-function selectCasinoBet(type,value){
+function addCasinoRouletteBet(type,value){
  if(casinoRouletteSpinning||gameOver)return;
- selectedCasinoBet={type,value,label:rouletteBetLabel(type,value)};
- $("casinoOutsideBets").querySelectorAll("[data-rtype]").forEach(btn=>btn.classList.toggle("selected",btn.dataset.rtype===type));
- $("casinoNumberGrid").querySelectorAll("[data-rnumber]").forEach(btn=>btn.classList.toggle("selected",type==="number"&&Number(btn.dataset.rnumber)===value));
- updateCasinoBetLabel();
+ if(!canPayArcade(1,"カジノルーレット"))return;
+ const key=rouletteBetKey(type,value);
+ let bet=casinoRouletteBets.find(b=>b.key===key);
+ if(bet)bet.stake++;
+ else casinoRouletteBets.push({key,type,value,label:rouletteBetLabel(type,value),stake:1});
+ updateCasinoRouletteBets();
+ $("casinoRouletteResult").textContent=`${rouletteBetLabel(type,value)} に1枚BETしました。ほかの場所にも続けて賭けられます。`;
 }
-function updateCasinoBetLabel(){
- $("casinoSelectedBet").textContent=`選択中：${selectedCasinoBet.label}`;
+function updateCasinoRouletteBets(){
+ const countFor=(type,value)=>getRouletteBet(type,value)?.stake||0;
+ $("casinoOutsideBets").querySelectorAll("[data-rtype]").forEach(btn=>{
+  const count=countFor(btn.dataset.rtype,null);
+  btn.classList.toggle("has-bet",count>0);
+  btn.dataset.betCount=count||"";
+ });
+ $("casinoNumberGrid").querySelectorAll("[data-rnumber]").forEach(btn=>{
+  const count=countFor("number",Number(btn.dataset.rnumber));
+  btn.classList.toggle("has-bet",count>0);
+  btn.dataset.betCount=count||"";
+ });
+ const total=casinoRouletteBets.reduce((sum,b)=>sum+b.stake,0);
+ const details=casinoRouletteBets.map(b=>`${b.label} ×${b.stake}`).join(" ／ ");
+ $("casinoBetSummary").innerHTML=total
+  ? `BET中：${details}<br><strong>合計 ${total}枚</strong>（タップした場所ごとに1枚ずつ）`
+  : `BET中：まだ賭けていません。<br>タップ1回につき1枚BETできます。`;
+ $("casinoRouletteSpinBtn").disabled=gameOver||casinoRouletteSpinning||total===0;
+ $("casinoRouletteClearBtn").disabled=gameOver||casinoRouletteSpinning||total===0;
+}
+function clearCasinoRouletteBets(){
+ if(casinoRouletteSpinning||gameOver||!casinoRouletteBets.length)return;
+ const refund=casinoRouletteBets.reduce((sum,b)=>sum+b.stake,0);
+ // BET取消は賭けた分だけ残高へ戻し、借金返済処理には回さない。
+ medals+=refund;updateWallet();casinoRouletteBets=[];updateCasinoRouletteBets();
+ $("casinoRouletteResult").textContent=`BETを取り消しました。${refund}枚を残高に戻しました。`;
 }
 function rouletteBetMultiplier(type){
  if(type==="number")return 36;
@@ -1267,12 +1335,11 @@ function rouletteBetWins(number,bet){
  return false;
 }
 function spinCasinoRoulette(){
- if(casinoRouletteSpinning||gameOver)return;
- const stake=Number($("casinoRouletteStake").value);
- if(!Number.isInteger(stake)||stake<=0)return;
- if(!canPayArcade(stake,"カジノルーレット"))return;
- casinoRouletteSpinning=true;$("casinoRouletteSpinBtn").disabled=true;
- $("casinoRouletteResult").textContent=`${selectedCasinoBet.label} に ${stake}枚BET！ ルーレット回転中…`;
+ if(casinoRouletteSpinning||gameOver||!casinoRouletteBets.length)return;
+ const betsThisRound=casinoRouletteBets.map(b=>({...b}));
+ const totalStake=betsThisRound.reduce((sum,b)=>sum+b.stake,0);
+ casinoRouletteSpinning=true;updateCasinoRouletteBets();
+ $("casinoRouletteResult").textContent=`合計${totalStake}枚をBET！ ルーレット回転中…`;
  const result=Math.floor(Math.random()*37);
  const extra=2160+Math.random()*360;
  casinoWheelRotation+=extra;
@@ -1280,25 +1347,31 @@ function spinCasinoRoulette(){
  casinoRouletteTimeout=setTimeout(()=>{
   casinoRouletteTimeout=null;
   casinoRouletteSpinning=false;
-  if(gameOver)return;
+  if(gameOver){casinoRouletteBets=[];updateCasinoRouletteBets();return;}
   const color=rouletteNumberColor(result);
   const colorLabel=color==="green"?"🟢 緑":color==="red"?"🔴 赤":"⚫ 黒";
   $("casinoLastResult").textContent=`結果：${result} ／ ${colorLabel}`;
-  const multiplier=rouletteBetMultiplier(selectedCasinoBet.type);
-  if(rouletteBetWins(result,selectedCasinoBet)){
-   const payout=stake*multiplier;
-   const repaid=creditMedals(payout);
-   $("casinoRouletteResult").textContent=`🎉 的中！ ${selectedCasinoBet.label} ／ ${result} ${colorLabel} ／ ${multiplier}倍・${payout}枚払い戻し${repaid>0?`（借金を${repaid}枚自動返済）`:""}`;
+  let payout=0;const hits=[];
+  betsThisRound.forEach(b=>{
+   if(rouletteBetWins(result,b)){
+    const amount=b.stake*rouletteBetMultiplier(b.type);payout+=amount;
+    hits.push(`${b.label} ${b.stake}枚→${amount}枚`);
+   }
+  });
+  const repaid=creditMedals(payout);
+  casinoRouletteBets=[];updateCasinoRouletteBets();
+  if(payout>0){
+   $("casinoRouletteResult").textContent=`🎉 的中！ ${result} ${colorLabel} ／ ${hits.join("・")} ／ 合計${payout}枚払い戻し${repaid>0?`（借金を${repaid}枚自動返済）`:""}`;
   }else{
-   $("casinoRouletteResult").textContent=`はずれ！ ${result} ${colorLabel} ／ ${selectedCasinoBet.label} は不的中。`;
+   $("casinoRouletteResult").textContent=`はずれ！ ${result} ${colorLabel} ／ 今回のBETはすべて不的中でした。`;
   }
   $("casinoRouletteSpinBtn").disabled=gameOver;
  },4250);
 }
 
 
-function startRace(){if(gameOver||running)return;if(slotSpinning){setTimeout(startRace,250);return;}if(!Object.values(bets).some(v=>v>0)){$("result").textContent="先にBETしてください。";return}running=true;clearInterval(timer);$("raceStatus").textContent="レース中";$("rouletteBtn").disabled=false;updateSlotControls();$("centerNote").textContent="スタート！";$("result").textContent="各馬が走り出した！";field.forEach(h=>h.progress=0);buildRunners();let start=performance.now(),last=start;const duration=19000;
- function frame(now){let dt=Math.min(50,now-last);last=now;field.forEach((h,i)=>{let p=h.progress,styleFactor=1;if(distance===1000&&["逃げ","先行"].includes(h.style))styleFactor=1.08;if(distance===1600&&["差し","追込"].includes(h.style))styleFactor=1.08;let startFactor=h.style==="逃げ"&&p<.3?1.25:h.style==="追込"&&p<.65?.78:h.style==="差し"&&p>.62?1.28:1;let corner=Math.abs(Math.sin(p*Math.PI*2))<.4?h.corner:1;let weatherFactor=weather==="雨"?(h.ability<1?1.04:.97):1;let boost=(targetHorse===i&&now< h.boostUntil)?1.6:1;h.progress+=dt/duration*styleFactor*startFactor*corner*h.stamina*h.form*h.ability*h.moodFactor*weatherFactor*boost;place(i)});if(field.every(h=>h.progress>=1)){finish();return}if(now-start>duration+10000){field.forEach(h=>h.progress=1);finish();return}requestAnimationFrame(frame)}requestAnimationFrame(frame)}
+function startRace(){if(gameOver||running)return;if(slotSpinning){setTimeout(startRace,250);return;}if(!Object.values(bets).some(v=>v>0)){$("result").textContent="先にBETしてください。";return}running=true;clearInterval(timer);$("raceStatus").textContent="レース中";$("rouletteBtn").disabled=false;updateSlotControls();$("centerNote").textContent="スタート！";$("result").textContent="各馬が走り出した！";field.forEach(h=>{h.progress=0;h.finishTime=null;h.raceFactor=sampleRaceFactor()});buildRunners();let start=performance.now(),last=start;const duration=19000;
+ function frame(now){let dt=Math.min(50,now-last);last=now;field.forEach((h,i)=>{let p=h.progress,styleFactor=1;if(distance===1000&&["逃げ","先行"].includes(h.style))styleFactor=1.08;if(distance===1600&&["差し","追込"].includes(h.style))styleFactor=1.08;let startFactor=h.style==="逃げ"&&p<.3?1.25:h.style==="追込"&&p<.65?.78:h.style==="差し"&&p>.62?1.28:1;let corner=Math.abs(Math.sin(p*Math.PI*2))<.4?h.corner:1;let weatherFactor=weather==="雨"?(h.ability<1?1.04:.97):1;let boost=(targetHorse===i&&now< h.boostUntil)?1.6:1;const increment=dt/duration*styleFactor*startFactor*corner*h.stamina*h.form*h.ability*h.moodFactor*weatherFactor*(h.raceFactor||1)*boost;h.progress=Math.min(1,p+increment);if(h.progress>=1&&h.finishTime===null)h.finishTime=now-dt+dt*Math.min(1,Math.max(0,(1-p)/increment));place(i)});if(field.every(h=>h.progress>=1)){finish();return}if(now-start>duration+10000){field.forEach(h=>{if(h.finishTime===null)h.finishTime=now+(1-h.progress)*1000;h.progress=1});finish();return}requestAnimationFrame(frame)}requestAnimationFrame(frame)}
 let horseScene,horseCamera,horseRenderer,horseGroups=[],horseLegs=[],horseCanvasReady=false;
 function makeHorse3D(){
  const canvas=$("horse3d"),track=$("track");
@@ -1408,7 +1481,7 @@ function animateHorse3D(){
 }
 window.addEventListener("resize",()=>{if(horseRenderer){makeHorse3D();}});
 
-function finish(){running=false;$("rouletteBtn").disabled=true;$("useItemBtn").disabled=true;$("raceStatus").textContent="レース終了";let order=field.map((h,i)=>({i,p:h.progress})).sort((a,b)=>b.p-a.p).map(x=>x.i);
+function finish(){running=false;$("rouletteBtn").disabled=true;$("useItemBtn").disabled=true;$("raceStatus").textContent="レース終了";let order=field.map((h,i)=>({i,t:h.finishTime??Infinity,p:h.progress})).sort((a,b)=>a.t-b.t||b.p-a.p).map(x=>x.i);
  // ゴール後は順位ごとに位置をずらし、6頭が同じ場所に重ならないようにする。
  order.forEach((horseIndex,rank)=>{field[horseIndex].progress=1-rank*0.032;place(horseIndex);});
  let payout=0;for(let [k,v] of Object.entries(bets)){let c=cells().find(c=>c.k===k);if(!c)continue;let hit=mode==="win"?order[0]===c.a:(order.slice(0,2).includes(c.a)&&order.slice(0,2).includes(c.b));if(hit)payout+=Math.floor(v*c.odds)}const repaid=creditMedals(payout);let won=payout>0;$("result").textContent=won?`🎉 WIN！ 払い戻し ${payout} 枚`:"今回はハズレ…";$("payout").textContent="着順："+order.map((i,k)=>`${k+1}着 ${i+1}番 ${field[i].name}`).join(" ／ ")+(repaid>0?` ／ 借金を${repaid}枚自動返済！`:"");balls+=Math.random()<.45?1:0;$("balls").textContent=balls;if(balls>=3)$("bonusBtn").disabled=false;if(medals===0){$("payout").textContent+=" ／ メダルがなくなりました。上の「コインを借りる」から必要な枚数を選んでください。";}updateWallet();updateSlotControls();$("centerNote").textContent=won?"WIN!":"FINISH";$("centerNote").style.color=won?"#ffe45f":"white";$("rouletteResult").textContent="レース終了";setTimeout(()=>{if(!running&&!gameOver){initRace();$("raceStatus").textContent="次のレース BET受付中";$("result").textContent="次のレースの予想をしよう！";$("payout").textContent=""}},3500)}
