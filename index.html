@@ -68,6 +68,35 @@ header{
  header .wallet-stat strong small{font-size:10px}
 }
 
+
+.arcade-intro{line-height:1.6;margin:8px 0 13px}
+.arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.arcade-card{background:linear-gradient(145deg,#1d3028,#17241e);border:1px solid #60765c;border-radius:12px;padding:13px;min-width:0}
+.arcade-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:900;color:#ffdc78;font-size:17px}
+.arcade-card p{line-height:1.55}
+.arcade-result{min-height:30px;margin-top:9px;color:#ffe27a;font-weight:800;line-height:1.5}
+.pusher-machine{background:linear-gradient(#55747a,#29424b);border:3px solid #b99a56;border-radius:10px;padding:12px;margin:10px 0}
+.pusher-shelf{height:60px;display:flex;align-items:center;justify-content:space-around;border-bottom:5px solid #c2b17c;transition:transform .2s}
+.pusher-shelf span{font-size:26px;filter:drop-shadow(0 2px 2px #000)}
+.pusher-front{text-align:center;font-size:11px;letter-spacing:3px;color:#d4ded2;padding-top:7px}
+.bingo-board{display:flex;gap:6px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.bingo-num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e7d7a4;color:#253126;font-weight:900;border:2px solid #a8873f}
+.bingo-num.hit{background:#d39b27;color:#211706;border-color:#ffe58c;box-shadow:0 0 8px #ffdf68}
+.bingo-draw{background:#14221b;border-radius:8px;padding:8px;text-align:center;color:#f6e5af;font-weight:800;margin:8px 0}
+.mole-info{display:flex;justify-content:space-between;background:#14221b;border-radius:8px;padding:8px;margin:9px 0}
+.mole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.mole-hole{height:62px;border-radius:50%;background:radial-gradient(ellipse,#5c3b24 0 55%,#27432f 58%);font-size:28px;padding:0;border:2px solid #6f5230}
+.mole-hole.up{background:radial-gradient(ellipse,#7b512b 0 52%,#2c5235 56%);transform:translateY(-2px)}
+.roulette-wheel{width:95px;height:95px;border-radius:50%;margin:10px auto;display:grid;place-items:center;font-size:45px;background:conic-gradient(#c44437 0 40%,#367eb5 40% 80%,#d5a52f 80%);border:5px solid #e6d4a0;box-shadow:0 4px 12px #0008;transition:transform .9s cubic-bezier(.1,.7,.15,1)}
+.roulette-choices{justify-content:center}
+.dice-display{font-size:64px;text-align:center;padding:4px}
+.dice-choices{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:7px 0}
+.dice-choices button{min-width:38px;font-weight:900}
+.dice-choices button.selected{background:#d39b27;color:#211706}
+.arcade-balance{background:#14211a;border:1px dashed #8a7444;border-radius:10px;padding:10px 12px;margin-top:13px;font-size:13px;line-height:1.6;color:#e6dfc8}
+.arcade-balance p{margin:5px 0 0}
+@media(max-width:760px){.arcade-grid{grid-template-columns:1fr}.arcade-title{font-size:15px}}
+
 </style></head><body>
 <header>
  <h1>🏇 もっと、みんなでダービー風</h1>
@@ -80,6 +109,7 @@ header{
 <div class="tabs topnav" role="tablist" aria-label="ゲーム画面">
  <button type="button" id="racePageTab" class="topnav-btn active" role="tab" aria-selected="true" onclick="showGamePage('race')">🏇 レース</button>
  <button type="button" id="slotPageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('slot')">🎰 スロット</button>
+ <button type="button" id="arcadePageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('arcade')">🕹️ アーケード</button>
 </div>
 <section class="panel loan-panel" id="loanPanel">
  <div class="loan-head">
@@ -148,6 +178,54 @@ header{
   <p class="small" style="text-align:center;margin-bottom:0">1回につき10コイン必要です。3つ同じ絵柄で当たり。払い戻しは10コイン×倍率です。3つのSTOPボタンで自分のタイミングで止めます。</p>
  </div>
 </section>
+</div>
+<div id="arcadePage" class="tabpage hidden">
+ <section class="panel">
+  <div class="bar">
+   <b style="font-size:20px;color:#ffda67">🕹️ メダルゲームセンター</b>
+   <span class="pill">レース・スロットとメダル共通</span>
+  </div>
+  <p class="small arcade-intro">5種類のミニゲームに挑戦！参加料と払い戻しを控えめに設定し、メダルが簡単に増え続けないようにしています。</p>
+  <div class="arcade-grid">
+   <section class="arcade-card">
+    <div class="arcade-title">🪙 コインプッシャー <span class="pill">参加 5枚</span></div>
+    <p class="small">5枚でスタート。メダルを5回投入して、押し出されるメダルを狙おう。結果は0・3・6・12枚（12枚は低確率）。</p>
+    <div class="pusher-machine"><div class="pusher-shelf" id="pusherShelf"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div><div class="pusher-front">PUSHER TRAY</div></div>
+    <div class="row"><b id="pusherCount">投入 0 / 5</b><button id="pusherStartBtn" class="gold">5枚でスタート</button><button id="pusherDropBtn" disabled>メダルを投入</button></div>
+    <div class="arcade-result" id="pusherResult">まずはスタート！</div>
+   </section>
+   <section class="arcade-card">
+    <div class="arcade-title">🎱 ビンゴチャレンジ <span class="pill">参加 3枚</span></div>
+    <p class="small">5つの数字を抽選。数字が一致した数で払い戻しが決まるよ。</p>
+    <div class="bingo-board" id="bingoBoard"></div><div class="bingo-draw" id="bingoDraw">抽選数字：---</div>
+    <button id="bingoPlayBtn" class="gold">3枚でビンゴ抽選</button>
+    <div class="small">1個：2枚 ／ 2個：6枚 ／ 3個：20枚 ／ 4個：50枚 ／ 5個：120枚。5個一致はかなり低確率。</div>
+    <div class="arcade-result" id="bingoResult">運試しに挑戦しよう！</div>
+   </section>
+   <section class="arcade-card">
+    <div class="arcade-title">🔨 モグラたたき <span class="pill">参加 5枚</span></div>
+    <p class="small">12秒間、出てきたモグラをクリック！金色のモグラは2点。払い戻しは最大6枚。</p>
+    <div class="mole-info"><b>残り <span id="moleTime">12</span> 秒</b><b>スコア <span id="moleScore">0</span></b></div>
+    <div class="mole-grid" id="moleGrid"></div><button id="moleStartBtn" class="gold">5枚でスタート</button>
+    <div class="arcade-result" id="moleResult">目標は9点以上！</div>
+   </section>
+   <section class="arcade-card">
+    <div class="arcade-title">🎡 メダルルーレット <span class="pill">参加 3枚</span></div>
+    <p class="small">色を選んで回転。赤・青は2倍、金色は4倍。</p>
+    <div class="roulette-wheel" id="arcadeWheel">🎡</div>
+    <div class="row roulette-choices"><button id="rouletteRedBtn">🔴 赤</button><button id="rouletteBlueBtn">🔵 青</button><button id="rouletteGoldBtn">🟡 金</button></div>
+    <div class="arcade-result" id="arcadeRouletteResult">色を選ぶと3枚で抽選！</div>
+   </section>
+   <section class="arcade-card">
+    <div class="arcade-title">🎲 サイコロチャレンジ <span class="pill">参加 3枚</span></div>
+    <p class="small">1〜6から数字を選ぼう。ピッタリ当たれば15枚！</p>
+    <div class="dice-display" id="diceDisplay">⚄</div><div class="dice-choices" id="diceChoices"></div>
+    <button id="diceRollBtn" class="gold">3枚でサイコロを振る</button>
+    <div class="arcade-result" id="diceResult">数字を選んでスタート！</div>
+   </section>
+  </div>
+  <div class="arcade-balance"><b>🎯 メダルバランスについて</b><p>参加料は3〜5枚。コインプッシャーは平均約3.5枚（参加5枚）、ビンゴは平均約2.3枚（参加3枚）、ルーレットは平均約2.4枚（参加3枚）、サイコロは平均2.5枚（参加3枚）の払い戻し見込みです。モグラたたきは腕前で変わりますが、最大6枚に制限。借金がある場合、賞金は自動返済に使われます。</p></div>
+ </section>
 </div>
 
 </div>
@@ -232,6 +310,9 @@ function triggerGameOver(threshold){
  clearInterval(timer);
  running=false;
  slotSpinning=false;
+ if(moleActive){moleActive=false;clearInterval(moleTimerId);clearInterval(moleSpawnId);}
+ pusherActive=false;
+ ["pusherStartBtn","pusherDropBtn","bingoPlayBtn","moleStartBtn","rouletteRedBtn","rouletteBlueBtn","rouletteGoldBtn","diceRollBtn"].forEach(id=>{const el=$(id);if(el)el.disabled=true;});
  clearInterval(slotTicker);
  slotTicker=null;
  for(let i=1;i<=3;i++)$("slotReel"+i).classList.remove("spinning");
@@ -274,15 +355,19 @@ function borrowMedals(amount,source){
 
 
 function showGamePage(page){
- const isRace=page==="race",isSlot=page==="slot";
+ const isRace=page==="race",isSlot=page==="slot",isArcade=page==="arcade";
  $("racePage").style.display=isRace?"block":"none";
  $("slotPage").style.display=isSlot?"block":"none";
+ $("arcadePage").style.display=isArcade?"block":"none";
  $("racePage").classList.toggle("hidden",!isRace);
  $("slotPage").classList.toggle("hidden",!isSlot);
+ $("arcadePage").classList.toggle("hidden",!isArcade);
  $("racePageTab").classList.toggle("active",isRace);
  $("slotPageTab").classList.toggle("active",isSlot);
+ $("arcadePageTab").classList.toggle("active",isArcade);
  $("racePageTab").setAttribute("aria-selected",String(isRace));
  $("slotPageTab").setAttribute("aria-selected",String(isSlot));
+ $("arcadePageTab").setAttribute("aria-selected",String(isArcade));
  if(isSlot) updateSlotControls();
  if(isRace && typeof horseRenderer!=="undefined" && horseRenderer){ makeHorse3D(); }
 }
@@ -352,6 +437,130 @@ function finishSlot(){
  for(let i=0;i<3;i++)$("slotStop"+(i+1)).textContent=`STOP ${i+1}`;
  updateSlotControls();
 }
+
+
+// --- メダルゲームセンター：同じメダル残高を使い、賞金は借金返済を優先 ---
+let pusherActive=false,pusherDrops=0,moleActive=false,moleScore=0,moleSeconds=12,moleTimerId=null,moleSpawnId=null,moleUp=-1,moleGold=false,diceChoice=3;
+function canPayArcade(cost,label){
+ if(gameOver)return false;
+ if(medals<cost){
+  $("loanMessage").textContent=`${label}には${cost}枚必要です。上の「コインを借りる」から追加してください。`;
+  return false;
+ }
+ medals-=cost;updateWallet();return true;
+}
+function arcadePrize(amount,el,message){
+ const repaid=creditMedals(amount);
+ $(el).textContent=message+(repaid>0?` 借金を${repaid}枚自動返済！`:"");
+}
+function setupBingo(){
+ const arr=[];while(arr.length<5){const n=1+Math.floor(Math.random()*30);if(!arr.includes(n))arr.push(n);}
+ $("bingoBoard").innerHTML=arr.map(n=>`<span class="bingo-num" data-bingo="${n}">${n}</span>`).join("");
+ $("bingoDraw").textContent="抽選数字：---";
+}
+function playBingo(){
+ if(!canPayArcade(3,"ビンゴ"))return;
+ const board=[...$("bingoBoard").querySelectorAll("[data-bingo]")].map(x=>Number(x.dataset.bingo));
+ const draw=[];while(draw.length<5){const n=1+Math.floor(Math.random()*30);if(!draw.includes(n))draw.push(n);}
+ const hits=board.filter(n=>draw.includes(n)).length;
+ $("bingoBoard").querySelectorAll("[data-bingo]").forEach(el=>{if(draw.includes(Number(el.dataset.bingo)))el.classList.add("hit");});
+ $("bingoDraw").textContent="抽選数字："+draw.join("・");
+ const payout=[0,2,6,20,50,120][hits];
+ arcadePrize(payout,"bingoResult",`${hits}個一致！ ${payout}枚払い戻し（参加料3枚）`);
+}
+function startPusher(){
+ if(pusherActive||!canPayArcade(5,"コインプッシャー"))return;
+ pusherActive=true;pusherDrops=0;
+ $("pusherCount").textContent="投入 0 / 5";
+ $("pusherResult").textContent="メダルを5回投入しよう！";
+ $("pusherStartBtn").disabled=true;$("pusherDropBtn").disabled=false;
+ $("pusherShelf").style.transform="translateY(0)";
+ $("pusherShelf").innerHTML="<span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span>";
+}
+function dropPusherCoin(){
+ if(!pusherActive||gameOver)return;
+ pusherDrops++;
+ $("pusherCount").textContent=`投入 ${pusherDrops} / 5`;
+ const shelf=$("pusherShelf");
+ shelf.style.transform=pusherDrops%2?"translateY(9px)":"translateY(0)";
+ const coins=[...shelf.children];if(coins.length)coins[pusherDrops-1].textContent="⬇️";
+ if(pusherDrops>=5){
+  pusherActive=false;$("pusherDropBtn").disabled=true;$("pusherStartBtn").disabled=false;
+  const r=Math.random(),prize=r<.25?0:r<.70?3:r<.95?6:12;
+  if(prize)arcadePrize(prize,"pusherResult",`押し出された！ ${prize}枚獲得！（参加料5枚）`);
+  else $("pusherResult").textContent="今回はメダルが落ちなかった… 次こそ！";
+  $("pusherCount").textContent="投入完了！";
+ }
+}
+function spawnMole(){
+ if(!moleActive||gameOver)return;
+ const holes=[...$("moleGrid").querySelectorAll("button")];
+ holes.forEach(b=>{b.classList.remove("up");b.textContent="";});
+ moleUp=Math.floor(Math.random()*holes.length);moleGold=Math.random()<.12;
+ holes[moleUp].classList.add("up");holes[moleUp].textContent=moleGold?"🌟":"🐹";
+}
+function startMoles(){
+ if(moleActive||!canPayArcade(5,"モグラたたき"))return;
+ moleActive=true;moleScore=0;moleSeconds=12;
+ $("moleScore").textContent=moleScore;$("moleTime").textContent=moleSeconds;
+ $("moleStartBtn").disabled=true;$("moleResult").textContent="出てきたモグラを素早くクリック！";
+ spawnMole();clearInterval(moleTimerId);clearInterval(moleSpawnId);
+ moleSpawnId=setInterval(spawnMole,650);
+ moleTimerId=setInterval(()=>{
+  if(!moleActive){clearInterval(moleTimerId);clearInterval(moleSpawnId);return;}
+  moleSeconds--;$("moleTime").textContent=moleSeconds;
+  if(moleSeconds<=0){
+   moleActive=false;clearInterval(moleTimerId);clearInterval(moleSpawnId);
+   const prize=moleScore>=13?6:moleScore>=9?4:moleScore>=5?2:0;
+   $("moleStartBtn").disabled=false;
+   if(prize)arcadePrize(prize,"moleResult",`終了！ ${moleScore}点 ／ ${prize}枚獲得（参加料5枚）`);
+   else $("moleResult").textContent=`終了！ ${moleScore}点。今回は払い戻しなし。`;
+   [...$("moleGrid").querySelectorAll("button")].forEach(b=>{b.textContent="";b.classList.remove("up");});
+  }
+ },1000);
+}
+function hitMole(index){
+ if(!moleActive||index!==moleUp)return;
+ moleScore+=moleGold?2:1;
+ $("moleScore").textContent=moleScore;
+ spawnMole();
+}
+function playArcadeRoulette(choice){
+ if(gameOver)return;
+ if(!canPayArcade(3,"ルーレット"))return;
+ $("arcadeRouletteResult").textContent="回転中…";
+ $("rouletteRedBtn").disabled=true;$("rouletteBlueBtn").disabled=true;$("rouletteGoldBtn").disabled=true;
+ $("arcadeWheel").style.transform=`rotate(${720+Math.floor(Math.random()*720)}deg)`;
+ const segment=Math.floor(Math.random()*10);
+ const landed=segment<4?"red":segment<8?"blue":"gold";
+ const labels={red:"🔴 赤",blue:"🔵 青",gold:"🟡 金"};
+ const payout=(landed===choice)?(choice==="gold"?12:6):0;
+ setTimeout(()=>{
+  if(gameOver)return;
+  $("arcadeWheel").style.transform="rotate(0deg)";
+  if(payout)arcadePrize(payout,"arcadeRouletteResult",`${labels[landed]} 的中！ ${payout}枚獲得（参加料3枚）`);
+  else $("arcadeRouletteResult").textContent=`${labels[landed]}に止まった！ はずれ（選択：${labels[choice]}）`;
+  $("rouletteRedBtn").disabled=false;$("rouletteBlueBtn").disabled=false;$("rouletteGoldBtn").disabled=false;
+ },900);
+}
+function setupDiceChoices(){
+ $("diceChoices").innerHTML=[1,2,3,4,5,6].map(n=>`<button type="button" class="${diceChoice===n?"selected":""}" data-dice="${n}">${n}</button>`).join("");
+ $("diceChoices").querySelectorAll("button").forEach(b=>b.onclick=()=>{diceChoice=Number(b.dataset.dice);setupDiceChoices();});
+}
+function rollArcadeDice(){
+ if(!canPayArcade(3,"サイコロ"))return;
+ $("diceRollBtn").disabled=true;
+ const roll=1+Math.floor(Math.random()*6);
+ $("diceDisplay").textContent="🎲";
+ setTimeout(()=>{
+  if(gameOver)return;
+  $("diceDisplay").textContent=["","⚀","⚁","⚂","⚃","⚄","⚅"][roll];
+  if(roll===diceChoice)arcadePrize(15,"diceResult",`🎉 ${roll}！ 的中！ 15枚獲得（参加料3枚）`);
+  else $("diceResult").textContent=`出目は${roll}。はずれ！ 選んだ数字は${diceChoice}でした。`;
+  $("diceRollBtn").disabled=false;
+ },550);
+}
+
 
 function startRace(){if(gameOver||running)return;if(slotSpinning){setTimeout(startRace,250);return;}if(!Object.values(bets).some(v=>v>0)){$("result").textContent="先にBETしてください。";return}running=true;clearInterval(timer);$("raceStatus").textContent="レース中";$("rouletteBtn").disabled=false;updateSlotControls();$("centerNote").textContent="スタート！";$("result").textContent="各馬が走り出した！";field.forEach(h=>h.progress=0);buildRunners();let start=performance.now(),last=start;const duration=19000;
  function frame(now){let dt=Math.min(50,now-last);last=now;field.forEach((h,i)=>{let p=h.progress,styleFactor=1;if(distance===1000&&["逃げ","先行"].includes(h.style))styleFactor=1.08;if(distance===1600&&["差し","追込"].includes(h.style))styleFactor=1.08;let startFactor=h.style==="逃げ"&&p<.3?1.25:h.style==="追込"&&p<.65?.78:h.style==="差し"&&p>.62?1.28:1;let corner=Math.abs(Math.sin(p*Math.PI*2))<.4?h.corner:1;let weatherFactor=weather==="雨"?(h.ability<1?1.04:.97):1;let boost=(targetHorse===i&&now< h.boostUntil)?1.6:1;h.progress+=dt/duration*styleFactor*startFactor*corner*h.stamina*h.form*weatherFactor*boost;place(i)});if(field.every(h=>h.progress>=1)){finish();return}if(now-start>duration+10000){field.forEach(h=>h.progress=1);finish();return}requestAnimationFrame(frame)}requestAnimationFrame(frame)}
@@ -489,6 +698,18 @@ $("oneBtn").onclick=()=>addBet(1);
 $("slotSpinBtn").onclick=spinSlot;
 $("restartGameBtn").onclick=()=>window.location.reload();
 $("racePageTab").onclick=()=>showGamePage("race");$("slotPageTab").onclick=()=>showGamePage("slot");
+$("arcadePageTab").onclick=()=>showGamePage("arcade");
+$("pusherStartBtn").onclick=startPusher;$("pusherDropBtn").onclick=dropPusherCoin;
+$("bingoPlayBtn").onclick=playBingo;
+$("moleStartBtn").onclick=startMoles;
+$("rouletteRedBtn").onclick=()=>playArcadeRoulette("red");
+$("rouletteBlueBtn").onclick=()=>playArcadeRoulette("blue");
+$("rouletteGoldBtn").onclick=()=>playArcadeRoulette("gold");
+$("diceRollBtn").onclick=rollArcadeDice;
+$("moleGrid").innerHTML=Array.from({length:9},(_,i)=>`<button type="button" class="mole-hole" data-hole="${i}"></button>`).join("");
+$("moleGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>hitMole(Number(b.dataset.hole)));
+setupBingo();setupDiceChoices();
+
 $("winTab").onclick=()=>{if(!running)setMode("win")};$("quinellaTab").onclick=()=>{if(!running)setMode("quinella")};$("tenBtn").onclick=()=>addBet(10);$("clearBtn").onclick=()=>{if(!gameOver&&selected){creditMedals(bets[selected]||0);delete bets[selected];renderBets()}};$("startBtn").onclick=startRace;
 updateWallet();initRace();updateSlotControls();showGamePage("race");
 if(window.THREE){makeHorse3D();animateHorse3D();}
