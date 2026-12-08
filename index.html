@@ -114,11 +114,15 @@ const names=["チビィ","ノマール","ノッポン","ヨコヅナ","サクラ
 let medals=50,debt=0,balls=0,items=0,itemType="",targetHorse=null,mode="win",bets={},selected=null,seconds=30,timer=null,running=false,field=[],weather="晴れ",distance=1600,gameOver=false;
 const $=id=>document.getElementById(id);const key=(a,b)=>mode==="win"?String(a):[a,b].sort((x,y)=>x-y).join("-");
 function initRace(){
+ // レース受付中は前のレースの馬をコース上に残さない。
+ horseGroups.forEach(g=>{g.visible=false;});
+ $("centerNote").textContent="BETをしてレース開始！";
+ $("centerNote").style.color="white";
  weather=["晴れ","くもり","雨"][Math.floor(Math.random()*3)];distance=Math.random()<.5?1000:1600;
  $("weather").textContent=({晴れ:"☀ 晴れ",くもり:"☁ くもり",雨:"☂ 雨"})[weather];$("distance").textContent=distance+"m";
  const moods=["絶好調","好調","普通","やや不調","不調"];
  field=names.map((n,i)=>({name:n,style:styles[i],body:body[i],mood:moods[Math.floor(Math.random()*5)],ability:.82+Math.random()*.36,stamina:.8+Math.random()*.4,corner:.8+Math.random()*.4,form:.9+Math.random()*.2,progress:0,phase:Math.random()*6.28}));
- $("horseInfo").innerHTML=field.map((h,i)=>`<div><b>${i+1}番 ${h.name}</b><br>${h.body}・${h.style}<br>調子：<b>${h.mood}</b><br>印：${["◎","○","▲","△","・","・"][i]}　前走：${[1,2,3,4,5,6][Math.floor(Math.random()*6)]}着</div>`).join("");
+ $("horseInfo").innerHTML=field.map((h,i)=>`<div><b style="font-size:15px;color:#ffdf76">${i+1}番 ${h.name}</b><br>${h.body}・${h.style}<br>調子：<b>${h.mood}</b><br>印：${["◎","○","▲","△","・","・"][i]}　前走：${[1,2,3,4,5,6][Math.floor(Math.random()*6)]}着</div>`).join("");
  bets={};selected=null;mode="win";setMode("win");seconds=30;renderBets();startTimer();
 }
 function oddsFor(a,b=null){
@@ -155,6 +159,7 @@ function triggerGameOver(threshold){
  clearInterval(timer);
  running=false;
  slotSpinning=false;
+ horseGroups.forEach(g=>{g.visible=false;});
  $("raceStatus").textContent="GAME OVER";
  $("result").textContent=`借金${threshold}枚到達！ゲームオーバー`;
  $("payout").textContent="借金が100枚・200枚・300枚…の節目に達したとき、毎回2分の1（50％）で行うゲームオーバー判定に当たりました。";
@@ -272,6 +277,9 @@ function makeHorse3D(){
  }
  const w=track.clientWidth,h=track.clientHeight;
  horseRenderer.setSize(w,h,false);horseCamera.aspect=w/h;horseCamera.updateProjectionMatrix();
+ // 既に6頭のモデルがあれば再利用し、レースごとに馬が増殖しないようにする。
+ if(horseGroups.length===field.length && horseGroups.length>0)return;
+ horseGroups.forEach(g=>horseScene.remove(g));
  horseGroups=[];horseLegs=[];
  const coat=[0x75452b,0x9a6338,0x3d302b,0xeee1c7,0x5b241d,0x282522];
  const saddle=[0xd83d32,0x2867c7,0xf1c232,0x27884c,0x8b43a5,0xe8e8e8];
@@ -303,6 +311,23 @@ function makeHorse3D(){
   part(g,sphere,cloth,[0,1.31,0],[.47,.12,.41]);
   part(g,sphere,white,[.12,1.43,0],[.19,.045,.19]);
   const badge=part(g,sphere,white,[.05,1.45,-.405],[.18,.18,.035]);
+  // カメラを向く大きな番号バッジ。遠くからでも1〜6番を見分けやすくする。
+  const numberCanvas=document.createElement("canvas");
+  numberCanvas.width=160;numberCanvas.height=160;
+  const numberCtx=numberCanvas.getContext("2d");
+  const badgeColor="#"+saddle[i].toString(16).padStart(6,"0");
+  numberCtx.beginPath();numberCtx.arc(80,80,70,0,Math.PI*2);
+  numberCtx.fillStyle=badgeColor;numberCtx.fill();
+  numberCtx.lineWidth=10;numberCtx.strokeStyle="#ffffff";numberCtx.stroke();
+  numberCtx.textAlign="center";numberCtx.textBaseline="middle";
+  numberCtx.font="bold 100px Arial, sans-serif";
+  numberCtx.lineWidth=12;numberCtx.strokeStyle="#1b1b1b";
+  numberCtx.strokeText(String(i+1),80,84);
+  numberCtx.fillStyle="#ffffff";numberCtx.fillText(String(i+1),80,84);
+  const numberTexture=new THREE.CanvasTexture(numberCanvas);
+  const numberSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:numberTexture,transparent:true,depthTest:false}));
+  numberSprite.position.set(0,2.55,0);numberSprite.scale.set(.78,.78,1);
+  numberSprite.renderOrder=5;g.add(numberSprite);
   // Four articulated legs; each is animated while racing.
   const legs=[];
   [[-.57,.83,-.23],[.48,.83,-.23],[-.57,.83,.23],[.48,.83,.23]].forEach((v,j)=>{
@@ -319,7 +344,10 @@ function makeHorse3D(){
 }
 function buildRunners(){
  makeHorse3D();
- field.forEach((h,i)=>place(i));
+ field.forEach((h,i)=>{
+  if(horseGroups[i])horseGroups[i].visible=true;
+  place(i);
+ });
 }
 function place(i){
  if(!horseCanvasReady||!horseGroups[i])return;
@@ -342,7 +370,10 @@ function animateHorse3D(){
 }
 window.addEventListener("resize",()=>{if(horseRenderer){makeHorse3D();}});
 
-function finish(){running=false;$("rouletteBtn").disabled=true;$("useItemBtn").disabled=true;$("raceStatus").textContent="レース終了";let order=field.map((h,i)=>({i,p:h.progress})).sort((a,b)=>b.p-a.p).map(x=>x.i);let payout=0;for(let [k,v] of Object.entries(bets)){let c=cells().find(c=>c.k===k);if(!c)continue;let hit=mode==="win"?order[0]===c.a:(order.slice(0,2).includes(c.a)&&order.slice(0,2).includes(c.b));if(hit)payout+=Math.floor(v*c.odds)}medals+=payout;let won=payout>0;$("result").textContent=won?`🎉 WIN！ 払い戻し ${payout} 枚`:"今回はハズレ…";$("payout").textContent="着順："+order.map((i,k)=>`${k+1}着 ${i+1}番 ${field[i].name}`).join(" ／ ");balls+=Math.random()<.45?1:0;$("balls").textContent=balls;if(balls>=3)$("bonusBtn").disabled=false;if(medals===0){$("payout").textContent+=" ／ メダルがなくなりました。上の「コインを借りる」から必要な枚数を選んでください。";}updateWallet();updateSlotControls();$("centerNote").textContent=won?"WIN!":"FINISH";$("centerNote").style.color=won?"#ffe45f":"white";$("rouletteResult").textContent="レース終了";setTimeout(()=>{if(!running&&!gameOver){initRace();$("raceStatus").textContent="次のレース BET受付中";$("result").textContent="次のレースの予想をしよう！";$("payout").textContent=""}},3500)}
+function finish(){running=false;$("rouletteBtn").disabled=true;$("useItemBtn").disabled=true;$("raceStatus").textContent="レース終了";let order=field.map((h,i)=>({i,p:h.progress})).sort((a,b)=>b.p-a.p).map(x=>x.i);
+ // ゴール後は順位ごとに位置をずらし、6頭が同じ場所に重ならないようにする。
+ order.forEach((horseIndex,rank)=>{field[horseIndex].progress=1-rank*0.032;place(horseIndex);});
+ let payout=0;for(let [k,v] of Object.entries(bets)){let c=cells().find(c=>c.k===k);if(!c)continue;let hit=mode==="win"?order[0]===c.a:(order.slice(0,2).includes(c.a)&&order.slice(0,2).includes(c.b));if(hit)payout+=Math.floor(v*c.odds)}medals+=payout;let won=payout>0;$("result").textContent=won?`🎉 WIN！ 払い戻し ${payout} 枚`:"今回はハズレ…";$("payout").textContent="着順："+order.map((i,k)=>`${k+1}着 ${i+1}番 ${field[i].name}`).join(" ／ ");balls+=Math.random()<.45?1:0;$("balls").textContent=balls;if(balls>=3)$("bonusBtn").disabled=false;if(medals===0){$("payout").textContent+=" ／ メダルがなくなりました。上の「コインを借りる」から必要な枚数を選んでください。";}updateWallet();updateSlotControls();$("centerNote").textContent=won?"WIN!":"FINISH";$("centerNote").style.color=won?"#ffe45f":"white";$("rouletteResult").textContent="レース終了";setTimeout(()=>{if(!running&&!gameOver){initRace();$("raceStatus").textContent="次のレース BET受付中";$("result").textContent="次のレースの予想をしよう！";$("payout").textContent=""}},3500)}
 $("rouletteBtn").onclick=()=>{if(!running)return;let eligible=Object.keys(bets).filter(k=>bets[k]>0).flatMap(k=>{let c=cells().find(c=>c.k===k);return c?[c.a,...(c.b===null?[]:[c.b])]:[]});eligible=[...new Set(eligible)];if(!eligible.length)return;targetHorse=eligible[Math.floor(Math.random()*eligible.length)];itemType=["ニンジン","大根","とうもろこし"][Math.floor(Math.random()*3)];items++;$("rouletteResult").textContent=`${targetHorse+1}番に停止！`; $("itemCount").textContent=`アイテム ${items}個（${itemType}）`;$("supportLog").textContent=`${targetHorse+1}番 ${field[targetHorse].name} 用の${itemType}を獲得！`;$("useItemBtn").disabled=false}
 $("useItemBtn").onclick=()=>{if(!running||items<=0||targetHorse===null)return;items--;$("r"+targetHorse).style.filter="drop-shadow(0 0 9px gold)";field[targetHorse].boostUntil=performance.now()+3000;$("supportLog").textContent=`${targetHorse+1}番に${itemType}を投げた！一時加速！`;$("itemCount").textContent=`アイテム ${items}個`;if(items===0)$("useItemBtn").disabled=true}
 $("bonusBtn").onclick=()=>{if(gameOver||balls<3)return;balls-=3;$("balls").textContent=balls;$("bonusBtn").disabled=true;let r=Math.random(),rank=r<.65?"ボーナス牧場":r<.92?"スペシャル牧場":"超ウルトラ牧場";let prize=rank==="ボーナス牧場"?20:rank==="スペシャル牧場"?60:150;medals+=prize;updateWallet();$("bonusLog").textContent=`🎊 ${rank}！ ${prize}枚獲得！（試作の仮配当）`}
