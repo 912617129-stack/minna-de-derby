@@ -2,12 +2,19 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>もっと、みんなでダービー風 3Dホース版</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101915;color:#f6f3df;font-family:system-ui,"Noto Sans JP",sans-serif}header{background:#080e0b;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid #80662f}h1{font-size:22px;color:#ffda67;margin:0}.wallet{font-weight:800}.wallet b{color:#ffdc62}.wrap{max-width:1100px;margin:auto;padding:14px;display:grid;gap:12px}.panel{background:#192920;border:1px solid #52694e;border-radius:12px;padding:13px}.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.small{font-size:12px;color:#bdcabb}button,select{background:#304638;color:#fff;border:1px solid #71866c;border-radius:8px;padding:9px;font:inherit;cursor:pointer}button:disabled{opacity:.4}.gold{background:#d39b27;color:#211706;border:0;font-weight:800}.selected{outline:3px solid #ffdf68}.tabs{display:flex;gap:8px;flex-wrap:wrap}.betgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.betcell{min-height:78px;text-align:center;background:#23392d;padding:10px 5px}.betcell b{display:block;font-size:18px}.white{color:#fff}.yellow{color:#ffdc45}.red{color:#ff6b61}.track{height:360px;position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse,#327d46 0 29%,#2a6e3c 30% 43%,#1c512f 44% 100%);border:5px solid #ad8b4a}.track:before{content:"";position:absolute;inset:7% 9%;border:5px solid #eee4c4;border-radius:50%;box-shadow:0 0 0 7px #ffffff20}.track:after{content:"";position:absolute;inset:19% 22%;border:2px dashed #ffffff70;border-radius:50%}.runner{display:none}#horse3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.centerNote{position:absolute;z-index:1;top:48%;left:50%;transform:translate(-50%,-50%);font-weight:900;text-shadow:0 2px 4px #000;text-align:center}.result{color:#ffdf76;font-weight:800;min-height:24px}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.pill{padding:5px 8px;border-radius:20px;background:#314a38;font-size:12px}.horseinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.horseinfo div{background:#263b2e;padding:7px;border-radius:7px;font-size:13px}.meter{height:7px;background:#39483b;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;background:#f0c64f}.hidden{display:none}@keyframes bounce{to{translate:0 -3px}}.runner.running{animation:bounce .2s infinite alternate}
+*{box-sizing:border-box}body{margin:0;background:#101915;color:#f6f3df;font-family:system-ui,"Noto Sans JP",sans-serif}header{background:#080e0b;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid #80662f}h1{font-size:22px;color:#ffda67;margin:0}.wallet{font-weight:800}.wallet b{color:#ffdc62}.wrap{max-width:1100px;margin:auto;padding:14px;display:grid;gap:12px}.panel{background:#192920;border:1px solid #52694e;border-radius:12px;padding:13px}.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.small{font-size:12px;color:#bdcabb}button,select{background:#304638;color:#fff;border:1px solid #71866c;border-radius:8px;padding:9px;font:inherit;cursor:pointer}button:disabled{opacity:.4}.gold{background:#d39b27;color:#211706;border:0;font-weight:800}.selected{outline:3px solid #ffdf68}.tabs{display:flex;gap:8px;flex-wrap:wrap}.betgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.betcell{min-height:78px;text-align:center;background:#23392d;padding:10px 5px}.betcell b{display:block;font-size:18px}.white{color:#fff}.yellow{color:#ffdc45}.red{color:#ff6b61}.track{height:360px;position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse,#327d46 0 29%,#2a6e3c 30% 43%,#1c512f 44% 100%);border:5px solid #ad8b4a}.track:before{content:"";position:absolute;inset:7% 9%;border:5px solid #eee4c4;border-radius:50%;box-shadow:0 0 0 7px #ffffff20}.track:after{content:"";position:absolute;inset:19% 22%;border:2px dashed #ffffff70;border-radius:50%}.runner{display:none}#horse3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.centerNote{position:absolute;z-index:1;top:48%;left:50%;transform:translate(-50%,-50%);font-weight:900;text-shadow:0 2px 4px #000;text-align:center}.result{color:#ffdf76;font-weight:800;min-height:24px}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.pill{padding:5px 8px;border-radius:20px;background:#314a38;font-size:12px}.horseinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.horseinfo div{background:#263b2e;padding:7px;border-radius:7px;font-size:13px}.meter{height:7px;background:#39483b;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;background:#f0c64f}.hidden{display:none}.topnav{position:sticky;top:0;z-index:20;background:#101915;padding:7px 0;border-bottom:1px solid #80662f}.topnav-btn{flex:1;min-height:44px;font-weight:900;font-size:16px;background:#1b2b22;border:1px solid #71866c}.topnav-btn.active{background:linear-gradient(180deg,#e0ad3e,#b77b1c);color:#211706;border-color:#ffe08a;box-shadow:0 0 0 2px #f3ce6640}.tabpage{display:block}.tabpage.hidden{display:none}.slotbox{background:linear-gradient(145deg,#351b26,#17121b);border:2px solid #b88b42;border-radius:14px;padding:15px;box-shadow:inset 0 0 18px #f4b94222}.slotreels{display:flex;justify-content:center;gap:10px;margin:14px auto;max-width:420px}.slotreel{flex:1;min-width:0;text-align:center;font-size:clamp(42px,8vw,64px);line-height:1.5;background:linear-gradient(#fff8dc,#e5c98a);color:#21151a;border:4px solid #d7a83e;border-radius:12px;box-shadow:inset 0 0 10px #7b4b18}.slotbet.selected{outline:3px solid #ffe36b;background:#d39b27;color:#211706;font-weight:900}.slotresult{min-height:28px;text-align:center;color:#ffe27a;font-weight:800}.paytable{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}.paytable span{background:#2e2730;border:1px solid #80623a;border-radius:20px;padding:4px 9px;font-size:12px}@keyframes slotFlash{50%{filter:brightness(1.6);transform:translateY(-3px)}}.slotreel.spinning{animation:slotFlash .12s infinite}@keyframes bounce{to{translate:0 -3px}}.runner.running{animation:bounce .2s infinite alternate}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.track{height:300px}.betgrid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <header><h1>🏇 もっと、みんなでダービー風 v4</h1><div class="wallet">メダル <b id="medals">10</b> 枚　借金 <b id="debt">0</b> 枚</div></header>
 <div class="wrap">
+<div class="tabs topnav" role="tablist" aria-label="ゲーム画面">
+ <button id="racePageTab" class="topnav-btn active" role="tab" aria-selected="true">🏇 レース</button>
+ <button id="slotPageTab" class="topnav-btn" role="tab" aria-selected="false">🎰 スロット</button>
+</div>
+<div id="racePage" class="tabpage">
 <section class="panel"><div class="bar"><b>出馬表・レース条件</b><div class="row"><span class="pill" id="weather">☀ 晴れ</span><span class="pill" id="distance">1600m</span><span class="pill">6頭立て</span><span class="pill">右回り</span></div></div><div class="horseinfo" id="horseInfo"></div><p class="small">脚質・体型・印・直近戦績・調子を見て予想。内部能力は非公開です。</p></section>
+
+
 <div class="grid">
 <section class="panel"><div class="bar"><b>① 馬を押してBET</b><b>受付残り <span id="timer">30</span> 秒</b></div>
 <div class="row"><button id="winTab" class="selected">単勝（6通り）</button><button id="quinellaTab">馬連（15通り・順不同）</button></div>
@@ -21,6 +28,30 @@
 <div class="grid">
 <section class="panel"><b>③ 応援（使いたいときだけ）</b><p class="small">自分がBETした馬の番号だけが候補になります。止まると応援アイテムを獲得し、その馬に使用できます。</p><div class="row"><button id="rouletteBtn" disabled>🎡 応援ルーレット</button><span id="rouletteResult" class="pill">未使用</span></div><div class="row"><button id="useItemBtn" disabled>🥕 アイテムを使う</button><span id="itemCount" class="small">アイテム 0個</span></div><div class="small" id="supportLog">レース中に使用できます。</div></section>
 <section class="panel"><b>ボーナス（自動で貯まります）</b><p class="small">レース後にチャンスボールが貯まります。一定数でボーナス牧場抽選が発生します。</p><div class="row"><span class="pill">🌈 チャンスボール：<b id="balls">0</b> / 3</span><button id="bonusBtn" disabled>ボーナスを受け取る</button></div><div class="small" id="bonusLog">ボーナス牧場・スペシャル牧場・超ウルトラ牧場を目指そう。</div></section>
+</div>
+</div><!-- racePage -->
+<div id="slotPage" class="tabpage hidden">
+<section class="panel">
+ <div class="bar"><b style="font-size:20px;color:#ffda67">🎰 メダルスロット</b><span class="pill">競馬とメダル共通</span></div>
+ <div class="slotbox" style="margin-top:10px">
+  <p class="small" style="text-align:center">メダルをBETして3つの絵柄をそろえよう！</p>
+  <div class="slotreels" aria-label="スロットのリール">
+   <div class="slotreel" id="slotReel1">🍒</div>
+   <div class="slotreel" id="slotReel2">⭐</div>
+   <div class="slotreel" id="slotReel3">🔔</div>
+  </div>
+  <div class="row" style="justify-content:center">
+   <span class="pill">1回 10メダル</span>
+   <button class="gold" id="slotSpinBtn">🎰 10枚でスロットを回す</button>
+  </div>
+  <div class="slotresult" id="slotResult" aria-live="polite">BETを選んでスタート！</div>
+  <div class="paytable">
+   <span>💎💎💎 ×20</span><span>7️⃣7️⃣7️⃣ ×50</span><span>⭐⭐⭐ ×10</span>
+   <span>🔔🔔🔔 ×8</span><span>🍒🍒🍒 ×5</span><span>🥕🥕🥕 ×3</span>
+  </div>
+  <p class="small" style="text-align:center;margin-bottom:0">1回につき10メダル必要です。3つ同じ絵柄で当たり。払い戻しは10枚×倍率です。レース中も遊べます。</p>
+ </div>
+</section>
 </div>
 </div>
 <script>
@@ -55,7 +86,72 @@ function summary(){let entries=Object.entries(bets).filter(x=>x[1]>0);$("betSumm
 function startTimer(){clearInterval(timer);timer=setInterval(()=>{if(running){clearInterval(timer);return}seconds--;$("timer").textContent=seconds;if(seconds<=0){clearInterval(timer);startRace()}},1000)}
 function addBet(n){if(running||!selected)return;let current=bets[selected]||0;let actual=Math.min(n,99-current,medals);if(actual<=0)return;bets[selected]=current+actual;medals-=actual;updateWallet();renderBets()}
 function updateWallet(){$("medals").textContent=medals;$("debt").textContent=debt}
-function startRace(){if(running)return;if(!Object.values(bets).some(v=>v>0)){$("result").textContent="先にBETしてください。";return}running=true;clearInterval(timer);$("raceStatus").textContent="レース中";$("rouletteBtn").disabled=false;$("centerNote").textContent="スタート！";$("result").textContent="各馬が走り出した！";field.forEach(h=>h.progress=0);buildRunners();let start=performance.now(),last=start;const duration=19000;
+
+function showGamePage(page){
+ const isRace=page==="race";
+ $("racePage").classList.toggle("hidden",!isRace);
+ $("slotPage").classList.toggle("hidden",isRace);
+ $("racePageTab").classList.toggle("active",isRace);
+ $("slotPageTab").classList.toggle("active",!isRace);
+ $("racePageTab").setAttribute("aria-selected",String(isRace));
+ $("slotPageTab").setAttribute("aria-selected",String(!isRace));
+ if(!isRace) updateSlotControls();
+ if(isRace && horseRenderer){ makeHorse3D(); }
+}
+
+
+const slotBet=10;
+let slotSpinning=false;
+const slotSymbols=["🍒","⭐","🔔","💎","🥕","7️⃣"];
+const slotMultipliers={"🍒":5,"⭐":10,"🔔":8,"💎":20,"🥕":3,"7️⃣":50};
+function updateSlotControls(){
+ // スロットはレース中でも遊べる。回転中だけ連打を防ぐ。
+ $("slotSpinBtn").disabled=slotSpinning;
+}
+function spinSlot(){
+ if(slotSpinning)return;
+ // 所持メダルが10枚未満なら、既存の借入ルールに合わせて10枚借りる。
+ if(medals<slotBet){
+  medals+=10;
+  debt+=10;
+  updateWallet();
+  $("slotResult").textContent="メダル不足のため10枚借入。スロットを回します！";
+ }
+ slotSpinning=true;
+ medals-=slotBet;
+ updateWallet();
+ updateSlotControls();
+ $("slotResult").textContent="10枚BET！ リール回転中…";
+ const reels=[ $("slotReel1"), $("slotReel2"), $("slotReel3") ];
+ const stopped=[false,false,false],result=["","",""];
+ reels.forEach(el=>el.classList.add("spinning"));
+ const ticker=setInterval(()=>{
+  reels.forEach((el,i)=>{if(!stopped[i])el.textContent=slotSymbols[Math.floor(Math.random()*slotSymbols.length)]});
+ },85);
+ const stopReel=(index,delay)=>setTimeout(()=>{
+  const symbol=slotSymbols[Math.floor(Math.random()*slotSymbols.length)];
+  result[index]=symbol;stopped[index]=true;
+  reels[index].textContent=symbol;reels[index].classList.remove("spinning");
+  if(index===2){
+   clearInterval(ticker);
+   const win=result[0]===result[1]&&result[1]===result[2];
+   const multiplier=win?(slotMultipliers[result[0]]||0):0;
+   const prize=slotBet*multiplier;
+   if(prize>0){
+    medals+=prize;
+    $("slotResult").textContent=`🎉 大当たり！ ${result.join(" ")} ／ ${prize}枚払い戻し（×${multiplier}）`;
+   }else{
+    $("slotResult").textContent=`${result.join(" ")} ／ はずれ！ また挑戦してね`;
+   }
+   slotSpinning=false;
+   updateWallet();
+   updateSlotControls();
+  }
+ },delay);
+ stopReel(0,850);stopReel(1,1350);stopReel(2,1850);
+}
+
+function startRace(){if(running)return;if(slotSpinning){setTimeout(startRace,250);return;}if(!Object.values(bets).some(v=>v>0)){$("result").textContent="先にBETしてください。";return}running=true;clearInterval(timer);$("raceStatus").textContent="レース中";$("rouletteBtn").disabled=false;updateSlotControls();$("centerNote").textContent="スタート！";$("result").textContent="各馬が走り出した！";field.forEach(h=>h.progress=0);buildRunners();let start=performance.now(),last=start;const duration=19000;
  function frame(now){let dt=Math.min(50,now-last);last=now;field.forEach((h,i)=>{let p=h.progress,styleFactor=1;if(distance===1000&&["逃げ","先行"].includes(h.style))styleFactor=1.08;if(distance===1600&&["差し","追込"].includes(h.style))styleFactor=1.08;let startFactor=h.style==="逃げ"&&p<.3?1.25:h.style==="追込"&&p<.65?.78:h.style==="差し"&&p>.62?1.28:1;let corner=Math.abs(Math.sin(p*Math.PI*2))<.4?h.corner:1;let weatherFactor=weather==="雨"?(h.ability<1?1.04:.97):1;let boost=(targetHorse===i&&now< h.boostUntil)?1.6:1;h.progress+=dt/duration*styleFactor*startFactor*corner*h.stamina*h.form*weatherFactor*boost;place(i)});if(field.every(h=>h.progress>=1)){finish();return}if(now-start>duration+10000){field.forEach(h=>h.progress=1);finish();return}requestAnimationFrame(frame)}requestAnimationFrame(frame)}
 let horseScene,horseCamera,horseRenderer,horseGroups=[],horseLegs=[],horseCanvasReady=false;
 function makeHorse3D(){
@@ -143,11 +239,13 @@ function animateHorse3D(){
 }
 window.addEventListener("resize",()=>{if(horseRenderer){makeHorse3D();}});
 
-function finish(){running=false;$("rouletteBtn").disabled=true;$("useItemBtn").disabled=true;$("raceStatus").textContent="レース終了";let order=field.map((h,i)=>({i,p:h.progress})).sort((a,b)=>b.p-a.p).map(x=>x.i);let payout=0;for(let [k,v] of Object.entries(bets)){let c=cells().find(c=>c.k===k);if(!c)continue;let hit=mode==="win"?order[0]===c.a:(order.slice(0,2).includes(c.a)&&order.slice(0,2).includes(c.b));if(hit)payout+=Math.floor(v*c.odds)}medals+=payout;let won=payout>0;$("result").textContent=won?`🎉 WIN！ 払い戻し ${payout} 枚`:"今回はハズレ…";$("payout").textContent="着順："+order.map((i,k)=>`${k+1}着 ${i+1}番 ${field[i].name}`).join(" ／ ");balls+=Math.random()<.45?1:0;$("balls").textContent=balls;if(balls>=3)$("bonusBtn").disabled=false;if(medals===0){medals+=10;debt+=10;$("payout").textContent+=" ／ メダル切れ：10枚借入";}updateWallet();$("centerNote").textContent=won?"WIN!":"FINISH";$("centerNote").style.color=won?"#ffe45f":"white";$("rouletteResult").textContent="レース終了";setTimeout(()=>{if(!running){initRace();$("raceStatus").textContent="次のレース BET受付中";$("result").textContent="次のレースの予想をしよう！";$("payout").textContent=""}},3500)}
+function finish(){running=false;$("rouletteBtn").disabled=true;$("useItemBtn").disabled=true;$("raceStatus").textContent="レース終了";let order=field.map((h,i)=>({i,p:h.progress})).sort((a,b)=>b.p-a.p).map(x=>x.i);let payout=0;for(let [k,v] of Object.entries(bets)){let c=cells().find(c=>c.k===k);if(!c)continue;let hit=mode==="win"?order[0]===c.a:(order.slice(0,2).includes(c.a)&&order.slice(0,2).includes(c.b));if(hit)payout+=Math.floor(v*c.odds)}medals+=payout;let won=payout>0;$("result").textContent=won?`🎉 WIN！ 払い戻し ${payout} 枚`:"今回はハズレ…";$("payout").textContent="着順："+order.map((i,k)=>`${k+1}着 ${i+1}番 ${field[i].name}`).join(" ／ ");balls+=Math.random()<.45?1:0;$("balls").textContent=balls;if(balls>=3)$("bonusBtn").disabled=false;if(medals===0){medals+=10;debt+=10;$("payout").textContent+=" ／ メダル切れ：10枚借入";}updateWallet();updateSlotControls();$("centerNote").textContent=won?"WIN!":"FINISH";$("centerNote").style.color=won?"#ffe45f":"white";$("rouletteResult").textContent="レース終了";setTimeout(()=>{if(!running){initRace();$("raceStatus").textContent="次のレース BET受付中";$("result").textContent="次のレースの予想をしよう！";$("payout").textContent=""}},3500)}
 $("rouletteBtn").onclick=()=>{if(!running)return;let eligible=Object.keys(bets).filter(k=>bets[k]>0).flatMap(k=>{let c=cells().find(c=>c.k===k);return c?[c.a,...(c.b===null?[]:[c.b])]:[]});eligible=[...new Set(eligible)];if(!eligible.length)return;targetHorse=eligible[Math.floor(Math.random()*eligible.length)];itemType=["ニンジン","大根","とうもろこし"][Math.floor(Math.random()*3)];items++;$("rouletteResult").textContent=`${targetHorse+1}番に停止！`; $("itemCount").textContent=`アイテム ${items}個（${itemType}）`;$("supportLog").textContent=`${targetHorse+1}番 ${field[targetHorse].name} 用の${itemType}を獲得！`;$("useItemBtn").disabled=false}
 $("useItemBtn").onclick=()=>{if(!running||items<=0||targetHorse===null)return;items--;$("r"+targetHorse).style.filter="drop-shadow(0 0 9px gold)";field[targetHorse].boostUntil=performance.now()+3000;$("supportLog").textContent=`${targetHorse+1}番に${itemType}を投げた！一時加速！`;$("itemCount").textContent=`アイテム ${items}個`;if(items===0)$("useItemBtn").disabled=true}
 $("bonusBtn").onclick=()=>{if(balls<3)return;balls-=3;$("balls").textContent=balls;$("bonusBtn").disabled=true;let r=Math.random(),rank=r<.65?"ボーナス牧場":r<.92?"スペシャル牧場":"超ウルトラ牧場";let prize=rank==="ボーナス牧場"?20:rank==="スペシャル牧場"?60:150;medals+=prize;updateWallet();$("bonusLog").textContent=`🎊 ${rank}！ ${prize}枚獲得！（試作の仮配当）`}
+$("slotSpinBtn").onclick=spinSlot;
+$("racePageTab").onclick=()=>showGamePage("race");$("slotPageTab").onclick=()=>showGamePage("slot");
 $("winTab").onclick=()=>{if(!running)setMode("win")};$("quinellaTab").onclick=()=>{if(!running)setMode("quinella")};$("tenBtn").onclick=()=>addBet(10);$("clearBtn").onclick=()=>{if(selected){medals+=bets[selected]||0;delete bets[selected];updateWallet();renderBets()}};$("startBtn").onclick=startRace;
-updateWallet();initRace();
+updateWallet();initRace();updateSlotControls();showGamePage("race");
 if(window.THREE){makeHorse3D();animateHorse3D();}
 </script></body></html>
