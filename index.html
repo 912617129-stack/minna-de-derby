@@ -128,7 +128,8 @@ function place(i){
  const x=Math.cos(angle)*4.6,z=Math.sin(angle)*3.5;
  const g=horseGroups[i];g.position.set(x,0,z);
  // Face the direction of travel around the oval.
- g.rotation.y=-angle;
+ // 馬の正面（ローカルX軸）を、楕円コースの進行方向（接線方向）へ向ける
+ const yaw=-angle-Math.PI/2; g.rotation.y=yaw;
  const stride=running?performance.now()*.012+i*.8:0;
  horseLegs[i].forEach((leg,j)=>{leg.rotation.z=running?Math.sin(stride+(j%2)*Math.PI)*.48:0});
 }
