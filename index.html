@@ -112,7 +112,7 @@
    <div class="slotreel" id="slotReel3">🔔</div>
   </div>
   <div class="row" style="justify-content:center">
-   <span class="pill">1回 10メダル</span>
+   <span class="pill">1回 1コイン</span>
    <button type="button" class="gold" id="slotSpinBtn" onclick="spinSlot()">🎰 10枚でスロットを回す</button>
   </div>
   <div class="slotresult" id="slotResult" aria-live="polite">BETを選んでスタート！</div>
@@ -143,14 +143,14 @@
    </div>
    <canvas id="goldfishCanvas" aria-label="金魚すくいの池。泳ぐ金魚をクリックまたはタップしてすくいます。"></canvas>
    <div class="goldfish-controls">
-    <button type="button" id="goldfishStartBtn" class="gold" onclick="startGoldfish()">🐟 10枚で金魚すくいスタート</button>
+    <button type="button" id="goldfishStartBtn" class="gold" onclick="startGoldfish()">🐟 1コインで金魚すくいスタート</button>
     <span class="pill">1回 10メダル</span>
    </div>
    <div id="goldfishResult" class="goldfish-result" aria-live="polite">スタートを押して、泳いでいる金魚をクリック／タップしてね！</div>
    <div class="goldfish-rules">
     <b>遊び方</b>
-    <span>① 10枚でスタート　② 金魚をクリック／タップしてすくう　③ 紙が破れるか時間切れで終了</span>
-    <span>赤い金魚：10枚 ／ 黒い金魚：12枚 ／ 金色の金魚：25枚</span>
+    <span>① 1コインでスタート　② 金魚をクリック／タップしてすくう　③ 紙が破れるか時間切れで終了</span>
+    <span>赤い金魚：1コイン ／ 黒い金魚：2コイン ／ 金色の金魚：5コイン</span>
     <span>金魚をすくい損ねても紙が少しずつ弱くなるよ。</span>
    </div>
   </div>
@@ -270,7 +270,7 @@ function showGamePage(page){
 
 
 // --- 金魚すくい ---
-const goldfishEntryFee=10;
+const goldfishEntryFee=1;
 let goldfishActive=false,goldfishTime=25,goldfishPaper=100,goldfishCaught=0,goldfishPrizeTotal=0;
 let goldfishFish=[],goldfishTimerId=null,goldfishAnimId=null,goldfishLastTime=0,goldfishPointer=null;
 const goldfishCanvas=$("goldfishCanvas"),goldfishCtx=goldfishCanvas.getContext("2d");
@@ -290,7 +290,8 @@ function resetGoldfish(){
    vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.13,
    size:rare?19:12+Math.random()*4,
    color:rare?"#ffd34d":(i%4===0?"#24272a":(i%3===0?"#ff9b38":"#f05c35")),
-   value:rare?25:(i%4===0?12:10),
+   type:rare?"gold":(i%4===0?"black":"red"),
+   value:rare?5:(i%4===0?2:1),
    rare,phase:Math.random()*Math.PI*2
   });
  }
@@ -377,16 +378,31 @@ function scoopGoldfish(event){
  if(!goldfishActive)return;
  const rect=goldfishCanvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
  goldfishPointer={x,y,down:true};
- let best=-1,bestDistance=Infinity;
- goldfishFish.forEach((f,i)=>{
-  const dx=f.x*rect.width-x,dy=f.y*rect.height-y,d=Math.hypot(dx,dy);
-  if(d<f.size+28&&d<bestDistance){best=i;bestDistance=d;}
+ // ぽいの1回分の範囲に入った金魚は、1匹だけでなく全部まとめてすくう。
+ const scoopRadius=43;
+ const caughtFish=[];
+ const remainingFish=[];
+ goldfishFish.forEach(f=>{
+  const dx=f.x*rect.width-x,dy=f.y*rect.height-y;
+  const distance=Math.hypot(dx,dy);
+  if(distance<=scoopRadius+f.size*.3)caughtFish.push(f);
+  else remainingFish.push(f);
  });
- if(best>=0){
-  const caught=goldfishFish.splice(best,1)[0];
-  goldfishCaught++;goldfishPrizeTotal+=caught.value;
-  goldfishPaper=Math.max(0,goldfishPaper-(caught.rare?40:27));
-  $("goldfishResult").textContent=caught.rare?"✨ 金色の金魚をゲット！ 25枚！":`金魚をすくった！ +${caught.value}枚`;
+ goldfishFish=remainingFish;
+ if(caughtFish.length>0){
+  const redCount=caughtFish.filter(f=>f.type==="red").length;
+  const blackCount=caughtFish.filter(f=>f.type==="black").length;
+  const goldCount=caughtFish.filter(f=>f.type==="gold").length;
+  const gained=caughtFish.reduce((sum,f)=>sum+f.value,0);
+  goldfishCaught+=caughtFish.length;
+  goldfishPrizeTotal+=gained;
+  // 紙の消耗は金魚の匹数ではなく、ぽいを1回使った分だけ。
+  goldfishPaper=Math.max(0,goldfishPaper-27);
+  const details=[];
+  if(redCount)details.push(`赤${redCount}匹×1`);
+  if(blackCount)details.push(`黒${blackCount}匹×2`);
+  if(goldCount)details.push(`金${goldCount}匹×5`);
+  $("goldfishResult").textContent=`🎉 ${caughtFish.length}匹まとめてゲット！ ${details.join(" ／ ")} ／ 合計＋${gained}コイン`;
  }else{
   goldfishPaper=Math.max(0,goldfishPaper-12);
   $("goldfishResult").textContent="おしい！ 金魚に届かなかった… 紙が少し弱くなったよ。";
@@ -400,7 +416,7 @@ function finishGoldfish(reason){
  goldfishActive=false;clearInterval(goldfishTimerId);cancelAnimationFrame(goldfishAnimId);
  medals+=goldfishPrizeTotal;updateWallet();updateGoldfishUI();
  const net=goldfishPrizeTotal-goldfishEntryFee;
- $("goldfishResult").textContent=`${reason} すくった数：${goldfishCaught}匹 ／ 払い戻し：${goldfishPrizeTotal}枚 ／ 差し引き：${net>=0?"+":""}${net}枚`;
+ $("goldfishResult").textContent=`${reason} すくった数：${goldfishCaught}匹 ／ 払い戻し：${goldfishPrizeTotal}コイン ／ 差し引き：${net>=0?"+":""}${net}コイン`;
  goldfishPointer=null;drawGoldfishPond();
 }
 goldfishCanvas.addEventListener("pointerdown",e=>{if(goldfishActive){e.preventDefault();goldfishCanvas.setPointerCapture(e.pointerId);scoopGoldfish(e);}});
