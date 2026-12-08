@@ -29,20 +29,14 @@
 .risk-rule{padding:9px 11px;border-radius:9px;background:#301f1d;border:1px solid #85564c;color:#ffe1d6;line-height:1.55;font-size:13px}
 @media(max-width:620px){header{align-items:flex-start}.wallet{width:100%}.wallet-stat{flex:1}.wallet-stat strong b{font-size:24px}}
 
-.goldfishbox{background:linear-gradient(145deg,#122c32,#142027);border:2px solid #3d8991;border-radius:14px;padding:13px;margin-top:12px}
-.goldfish-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.fish-stat{display:flex;align-items:baseline;justify-content:center;gap:5px;flex-wrap:wrap;background:#1d3d42;border:1px solid #477b7f;border-radius:10px;padding:8px}
-.fish-stat span{width:100%;text-align:center;font-size:12px;color:#c2e7e4}
-.fish-stat b{font-size:25px;color:#ffe27a;font-variant-numeric:tabular-nums}
-.fish-stat small{font-size:11px}
-.paper-row{display:flex;align-items:center;gap:9px;font-size:13px;margin:8px 0}
-.paper-meter{flex:1;height:11px;border-radius:10px;background:#384348;overflow:hidden;border:1px solid #7a8585}
-.paper-meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#a6e6e4,#f4e9a8);transition:width .2s}
-#goldfishCanvas{display:block;width:100%;height:360px;background:#0c6171;border:5px solid #b4d6d1;border-radius:14px;touch-action:manipulation;cursor:crosshair}
-.goldfish-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
-.goldfish-result{min-height:30px;text-align:center;font-weight:900;color:#ffe27a;font-size:16px}
-.goldfish-rules{display:grid;gap:5px;padding:10px;border-radius:9px;background:#16343a;color:#cbe5df;font-size:12px;line-height:1.55}
-@media(max-width:600px){#goldfishCanvas{height:300px}.fish-stat b{font-size:21px}.topnav-btn{font-size:13px;padding:8px 4px}}
+
+.slot-columns{display:flex;justify-content:center;gap:10px;max-width:500px;margin:14px auto}
+.slot-reel-column{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.slot-stop{font-weight:900;background:#a83b2d;border:2px solid #ffb09c;color:#fff;min-height:42px}
+.slot-stop:disabled{background:#304638;border-color:#71866c}
+.slot-instructions{max-width:650px;margin:9px auto;color:#f5e6bf;text-align:center;line-height:1.6;font-size:13px}
+.bet-actions{margin-top:10px}
+.betcell.selected{background:#765b24;border:2px solid #ffe078;box-shadow:0 0 0 2px #ffdf6870}
 </style></head><body>
 <header>
  <h1>🏇 もっと、みんなでダービー風</h1>
@@ -55,7 +49,6 @@
 <div class="tabs topnav" role="tablist" aria-label="ゲーム画面">
  <button type="button" id="racePageTab" class="topnav-btn active" role="tab" aria-selected="true" onclick="showGamePage('race')">🏇 レース</button>
  <button type="button" id="slotPageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('slot')">🎰 スロット</button>
- <button type="button" id="goldfishPageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('goldfish')">🐟 金魚すくい</button>
 </div>
 <section class="panel loan-panel" id="loanPanel">
  <div class="loan-head">
@@ -91,8 +84,8 @@
 <div class="row"><button id="winTab" class="selected">単勝（6通り）</button><button id="quinellaTab">馬連（15通り・順不同）</button></div>
 <div id="betGrid" class="betgrid"></div>
 <div class="bar" style="margin-top:10px"><span class="small">選択中のマス：<b id="chosen">未選択</b> ／ このマスのBET：<b id="cellBet">0</b>枚</span><span class="small">1マス上限99枚</span></div>
-<div class="row"><button id="tenBtn">選択中に＋10枚</button><button id="clearBtn">選択マスを戻す</button><button id="startBtn" class="gold">🏁 レース開始</button></div>
-<div class="small">かんたん操作：馬券のマスを押すと1枚BET。選んだマスに「＋10枚」もできます。</div></section>
+<div class="row bet-actions"><button id="oneBtn">選択中に＋1枚BET</button><button id="tenBtn">選択中に＋10枚BET</button><button id="clearBtn">選択マスを戻す</button><button id="startBtn" class="gold">🏁 レース開始</button></div>
+<div class="small">① 馬券のマスをクリックして選択　② ＋1枚または＋10枚BETを押してください。</div></section>
 <section class="panel"><b>BET状況・オッズ</b><div id="betSummary" class="small" style="margin-top:9px">まだBETしていません。</div><hr style="border-color:#425747"><div class="result" id="result">出走馬を予想してBETしてください。</div><div class="small" id="payout"></div></section>
 </div>
 <section class="panel"><div class="bar"><b>② レースを見る</b><span class="small" id="raceStatus">BET受付中</span></div><div class="track" id="track"><canvas id="horse3d"></canvas><div class="centerNote" id="centerNote">BETをしてレース開始！</div></div></section>
@@ -105,57 +98,27 @@
 <section class="panel">
  <div class="bar"><b style="font-size:20px;color:#ffda67">🎰 メダルスロット</b><span class="pill">競馬とメダル共通</span></div>
  <div class="slotbox" style="margin-top:10px">
-  <p class="small" style="text-align:center">メダルをBETして3つの絵柄をそろえよう！</p>
-  <div class="slotreels" aria-label="スロットのリール">
-   <div class="slotreel" id="slotReel1">🍒</div>
-   <div class="slotreel" id="slotReel2">⭐</div>
-   <div class="slotreel" id="slotReel3">🔔</div>
+  <p class="small" style="text-align:center">回転している3つのリールを、それぞれボタンで止めよう！</p>
+  <div class="slot-columns" aria-label="3つのスロットリール">
+   <div class="slot-reel-column"><div class="slotreel" id="slotReel1">🍒</div><button type="button" class="slot-stop" id="slotStop1" disabled onclick="stopSlotReel(0)">STOP 1</button></div>
+   <div class="slot-reel-column"><div class="slotreel" id="slotReel2">⭐</div><button type="button" class="slot-stop" id="slotStop2" disabled onclick="stopSlotReel(1)">STOP 2</button></div>
+   <div class="slot-reel-column"><div class="slotreel" id="slotReel3">🔔</div><button type="button" class="slot-stop" id="slotStop3" disabled onclick="stopSlotReel(2)">STOP 3</button></div>
   </div>
   <div class="row" style="justify-content:center">
-   <span class="pill">1回 1コイン</span>
-   <button type="button" class="gold" id="slotSpinBtn" onclick="spinSlot()">🎰 10枚でスロットを回す</button>
+   <span class="pill">1回 10コイン</span>
+   <button type="button" class="gold" id="slotSpinBtn">▶ 10コインで回転スタート</button>
   </div>
-  <div class="slotresult" id="slotResult" aria-live="polite">BETを選んでスタート！</div>
+  <div class="slot-instructions">①「回転スタート」で10コイン消費　② 3つのSTOPボタンを好きなタイミングで押そう！<br>目当ての絵柄が来た瞬間に止める「目押し」に挑戦！</div>
+  <div class="slotresult" id="slotResult" aria-live="polite">回転スタートを押してね！</div>
   <div class="paytable">
    <span>💎💎💎 ×20</span><span>7️⃣7️⃣7️⃣ ×50</span><span>⭐⭐⭐ ×10</span>
    <span>🔔🔔🔔 ×8</span><span>🍒🍒🍒 ×5</span><span>🥕🥕🥕 ×3</span>
   </div>
-  <p class="small" style="text-align:center;margin-bottom:0">1回につき10メダル必要です。3つ同じ絵柄で当たり。払い戻しは10枚×倍率です。レース中も遊べます。</p>
+  <p class="small" style="text-align:center;margin-bottom:0">1回につき10コイン必要です。3つ同じ絵柄で当たり。払い戻しは10コイン×倍率です。3つのSTOPボタンで自分のタイミングで止めます。</p>
  </div>
 </section>
 </div>
-<div id="goldfishPage" class="tabpage hidden">
- <section class="panel">
-  <div class="bar">
-   <b style="font-size:20px;color:#ffda67">🐟 メダル金魚すくい</b>
-   <span class="pill">競馬・スロットとメダル共通</span>
-  </div>
-  <div class="goldfishbox">
-   <div class="goldfish-stats">
-    <div class="fish-stat"><span>⏱ 残り時間</span><b id="goldfishTimer">25</b><small>秒</small></div>
-    <div class="fish-stat"><span>🐟 すくった数</span><b id="goldfishCount">0</b><small>匹</small></div>
-    <div class="fish-stat"><span>💰 獲得予定</span><b id="goldfishPrize">0</b><small>枚</small></div>
-   </div>
-   <div class="paper-row">
-    <span>ぽいの紙の残り</span>
-    <div class="paper-meter"><i id="goldfishPaperBar"></i></div>
-    <b id="goldfishPaper">100%</b>
-   </div>
-   <canvas id="goldfishCanvas" aria-label="金魚すくいの池。泳ぐ金魚をクリックまたはタップしてすくいます。"></canvas>
-   <div class="goldfish-controls">
-    <button type="button" id="goldfishStartBtn" class="gold" onclick="startGoldfish()">🐟 1コインで金魚すくいスタート</button>
-    <span class="pill">1回 10メダル</span>
-   </div>
-   <div id="goldfishResult" class="goldfish-result" aria-live="polite">スタートを押して、泳いでいる金魚をクリック／タップしてね！</div>
-   <div class="goldfish-rules">
-    <b>遊び方</b>
-    <span>① 1コインでスタート　② 金魚をクリック／タップしてすくう　③ 紙が破れるか時間切れで終了</span>
-    <span>赤い金魚：1コイン ／ 黒い金魚：2コイン ／ 金色の金魚：5コイン</span>
-    <span>金魚をすくい損ねても紙が少しずつ弱くなるよ。</span>
-   </div>
-  </div>
- </section>
-</div>
+
 </div>
 <script>
 const names=["チビィ","ノマール","ノッポン","ヨコヅナ","サクラ","キング"],styles=["逃げ","先行","差し","追込","先行","差し"],body=["小柄","標準","長身","大型","標準","大型"];
@@ -185,10 +148,17 @@ function oddsClass(o){return o<10?"white":o<100?"yellow":"red"}
 function cells(){let arr=[];if(mode==="win"){for(let i=0;i<6;i++)arr.push({k:String(i),a:i,b:null,label:`${i+1}番 ${field[i].name}`,odds:oddsFor(i)})}else{for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)arr.push({k:`${i}-${j}`,a:i,b:j,label:`${i+1}番－${j+1}番`,odds:oddsFor(i,j)})}return arr}
 function setMode(m){if(gameOver)return;mode=m;$("winTab").classList.toggle("selected",m==="win");$("quinellaTab").classList.toggle("selected",m==="quinella");selected=null;renderBets()}
 function renderBets(){
- const arr=cells();$("betGrid").innerHTML=arr.map(c=>`<button class="betcell ${selected===c.k?'selected':''}" data-key="${c.k}">${c.label}<b class="${oddsClass(c.odds)}">${c.odds.toFixed(1)}倍</b><span class="small">${bets[c.k]||0}枚</span><span class="small">押して＋1枚</span></button>`).join("");
- document.querySelectorAll("[data-key]").forEach(el=>el.onclick=()=>{selected=el.dataset.key;addBet(1)});
- const c=arr.find(x=>x.k===selected);$("chosen").textContent=c?c.label:"未選択";$("cellBet").textContent=c?(bets[c.k]||0):0;summary();
+ const arr=cells();
+ $("betGrid").innerHTML=arr.map(c=>`<button type="button" class="betcell ${selected===c.k?'selected':''}" data-key="${c.k}" ${gameOver||running?'disabled':''}>${c.label}<b class="${oddsClass(c.odds)}">${c.odds.toFixed(1)}倍</b><span class="small">BET中：${bets[c.k]||0}枚</span><span class="small">${selected===c.k?'✓ 選択中':'クリックして選択'}</span></button>`).join("");
+ const c=arr.find(x=>x.k===selected);
+ $("chosen").textContent=c?c.label:"未選択";
+ $("cellBet").textContent=c?(bets[c.k]||0):0;
+ $("oneBtn").disabled=gameOver||running||!c||medals<1||(bets[selected]||0)>=99;
+ $("tenBtn").disabled=gameOver||running||!c||medals<1||(bets[selected]||0)>=99;
+ $("clearBtn").disabled=gameOver||running||!c||!(bets[selected]>0);
+ summary();
 }
+
 function summary(){let entries=Object.entries(bets).filter(x=>x[1]>0);$("betSummary").innerHTML=entries.length?entries.map(([k,v])=>{let c=cells().find(c=>c.k===k);return `${c?.label||k}：${v}枚（${c?.odds.toFixed(1)||"?"}倍）`}).join("<br>"):"まだBETしていません。"}
 function startTimer(){if(gameOver)return;clearInterval(timer);timer=setInterval(()=>{if(gameOver||running){clearInterval(timer);return}seconds--;$("timer").textContent=seconds;if(seconds<=0){clearInterval(timer);startRace()}},1000)}
 function addBet(n){if(gameOver||running||!selected)return;let current=bets[selected]||0;let actual=Math.min(n,99-current,medals);if(actual<=0)return;bets[selected]=current+actual;medals-=actual;updateWallet();renderBets()}
@@ -201,14 +171,26 @@ function updateWallet(){
   : `現在の借金：${debt}枚 ／ 次の判定：借金${next}枚に到達したとき（50％）`;
  $("loanMessage").textContent=riskText;
 }
+function creditMedals(amount){
+ if(amount<=0)return 0;
+ medals+=amount;
+ // 賞金・払い戻し・返金が入ったら、所持メダルから借金を自動返済する。
+ const repaid=Math.min(medals,debt);
+ medals-=repaid;
+ debt-=repaid;
+ updateWallet();
+ return repaid;
+}
+
 
 function triggerGameOver(threshold){
  gameOver=true;
  clearInterval(timer);
  running=false;
  slotSpinning=false;
- if(goldfishActive)finishGoldfish("ゲームオーバー！");
- $("goldfishStartBtn").disabled=true;
+ clearInterval(slotTicker);
+ slotTicker=null;
+ for(let i=1;i<=3;i++)$("slotReel"+i).classList.remove("spinning");
  horseGroups.forEach(g=>{g.visible=false;});
  $("raceStatus").textContent="GAME OVER";
  $("result").textContent=`借金${threshold}枚到達！ゲームオーバー`;
@@ -248,229 +230,83 @@ function borrowMedals(amount,source){
 
 
 function showGamePage(page){
- const isRace=page==="race",isSlot=page==="slot",isFish=page==="goldfish";
- // CSSの状態に頼らず、表示・非表示を直接切り替える。
+ const isRace=page==="race",isSlot=page==="slot";
  $("racePage").style.display=isRace?"block":"none";
  $("slotPage").style.display=isSlot?"block":"none";
- $("goldfishPage").style.display=isFish?"block":"none";
  $("racePage").classList.toggle("hidden",!isRace);
  $("slotPage").classList.toggle("hidden",!isSlot);
- $("goldfishPage").classList.toggle("hidden",!isFish);
  $("racePageTab").classList.toggle("active",isRace);
  $("slotPageTab").classList.toggle("active",isSlot);
- $("goldfishPageTab").classList.toggle("active",isFish);
  $("racePageTab").setAttribute("aria-selected",String(isRace));
  $("slotPageTab").setAttribute("aria-selected",String(isSlot));
- $("goldfishPageTab").setAttribute("aria-selected",String(isFish));
  if(isSlot) updateSlotControls();
  if(isRace && typeof horseRenderer!=="undefined" && horseRenderer){ makeHorse3D(); }
- if(isFish) requestAnimationFrame(resizeGoldfishCanvas);
 }
 
 
-
-// --- 金魚すくい ---
-const goldfishEntryFee=1;
-let goldfishActive=false,goldfishTime=25,goldfishPaper=100,goldfishCaught=0,goldfishPrizeTotal=0;
-let goldfishFish=[],goldfishTimerId=null,goldfishAnimId=null,goldfishLastTime=0,goldfishPointer=null;
-const goldfishCanvas=$("goldfishCanvas"),goldfishCtx=goldfishCanvas.getContext("2d");
-function resizeGoldfishCanvas(){
- const rect=goldfishCanvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
- goldfishCanvas.width=Math.max(1,Math.floor(rect.width*dpr));
- goldfishCanvas.height=Math.max(1,Math.floor(rect.height*dpr));
- goldfishCtx.setTransform(dpr,0,0,dpr,0,0);
- drawGoldfishPond();
-}
-function resetGoldfish(){
- goldfishFish=[];
- for(let i=0;i<13;i++){
-  const rare=i===12;
-  goldfishFish.push({
-   x:.08+Math.random()*.84,y:.12+Math.random()*.76,
-   vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.13,
-   size:rare?19:12+Math.random()*4,
-   color:rare?"#ffd34d":(i%4===0?"#24272a":(i%3===0?"#ff9b38":"#f05c35")),
-   type:rare?"gold":(i%4===0?"black":"red"),
-   value:rare?5:(i%4===0?2:1),
-   rare,phase:Math.random()*Math.PI*2
-  });
- }
-}
-function drawGoldfish(ctx,f,w,h,now){
- const x=f.x*w,y=f.y*h,tail=Math.sin(now*.006+f.phase)*.35;
- ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(f.vy,f.vx||.0001));
- ctx.fillStyle=f.color;ctx.beginPath();ctx.moveTo(-f.size*.55,0);ctx.lineTo(-f.size*(1.25+tail),-f.size*.62);ctx.lineTo(-f.size*(1.2-tail),f.size*.62);ctx.closePath();ctx.fill();
- const grad=ctx.createLinearGradient(-f.size*.5,-f.size*.45,f.size*.5,f.size*.45);
- grad.addColorStop(0,f.rare?"#fff0a0":"#ffd08a");grad.addColorStop(.35,f.color);grad.addColorStop(1,f.color);
- ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,0,f.size*.72,f.size*.46,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=f.rare?"#ffe9a0":"#f7b56a";ctx.beginPath();ctx.moveTo(-2,0);ctx.lineTo(-f.size*.05,-f.size*.75);ctx.lineTo(f.size*.35,-f.size*.18);ctx.closePath();ctx.fill();
- ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(f.size*.43,-f.size*.12,Math.max(2,f.size*.12),0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#171717";ctx.beginPath();ctx.arc(f.size*.46,-f.size*.12,Math.max(1.2,f.size*.065),0,Math.PI*2);ctx.fill();
- if(f.rare){ctx.strokeStyle="#fff1a3";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,f.size*1.15,0,Math.PI*2);ctx.stroke();}
- ctx.restore();
-}
-function drawGoldfishPond(now=performance.now()){
- if(!goldfishCanvas||!goldfishCtx)return;
- const rect=goldfishCanvas.getBoundingClientRect(),w=rect.width||700,h=rect.height||360,ctx=goldfishCtx;
- ctx.clearRect(0,0,w,h);
- const water=ctx.createLinearGradient(0,0,w,h);water.addColorStop(0,"#0b7581");water.addColorStop(.5,"#125c70");water.addColorStop(1,"#123c57");
- ctx.fillStyle=water;ctx.fillRect(0,0,w,h);
- for(let i=0;i<18;i++){
-  const x=((i*97+now*.018)%w),y=((i*53+Math.sin(now*.0008+i)*16)%h);
-  ctx.strokeStyle="rgba(190,239,224,.16)";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,12+(i%5)*5,4+(i%3)*2,0,0,Math.PI*2);ctx.stroke();
- }
- for(let i=0;i<7;i++){
-  const x=(i*139+47)%w,y=h-20-(i%3)*13;
-  ctx.fillStyle="rgba(28,56,59,.28)";ctx.beginPath();ctx.ellipse(x,y,18,7,0,0,Math.PI*2);ctx.fill();
- }
- goldfishFish.forEach(f=>drawGoldfish(ctx,f,w,h,now));
- if(goldfishPointer){
-  ctx.save();ctx.strokeStyle=goldfishPointer.down?"#fff7be":"rgba(255,255,255,.65)";
-  ctx.lineWidth=4;ctx.beginPath();ctx.arc(goldfishPointer.x,goldfishPointer.y,28,0,Math.PI*2);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(goldfishPointer.x-34,goldfishPointer.y);ctx.lineTo(goldfishPointer.x+34,goldfishPointer.y);
-  ctx.moveTo(goldfishPointer.x,goldfishPointer.y-34);ctx.lineTo(goldfishPointer.x,goldfishPointer.y+34);ctx.stroke();ctx.restore();
- }
- if(!goldfishActive){
-  ctx.fillStyle="rgba(0,20,27,.34)";ctx.fillRect(0,0,w,h);
-  ctx.fillStyle="#fff7d8";ctx.textAlign="center";ctx.font="bold 22px system-ui";
-  ctx.fillText("金魚をクリック／タップしてすくおう！",w/2,h/2);
- }
-}
-function updateGoldfishUI(){
- $("goldfishTimer").textContent=goldfishTime;
- $("goldfishCount").textContent=goldfishCaught;
- $("goldfishPrize").textContent=goldfishPrizeTotal;
- $("goldfishPaper").textContent=goldfishPaper+"%";
- $("goldfishPaperBar").style.width=goldfishPaper+"%";
- $("goldfishStartBtn").disabled=goldfishActive||gameOver;
-}
-function startGoldfish(){
- if(gameOver||goldfishActive)return;
- if(medals<goldfishEntryFee){
-  $("goldfishResult").textContent="メダルが足りません。上の「コインを借りる」で枚数を選んでください。";
-  return;
- }
- medals-=goldfishEntryFee;updateWallet();
- goldfishActive=true;goldfishTime=25;goldfishPaper=100;goldfishCaught=0;goldfishPrizeTotal=0;goldfishPointer=null;
- resetGoldfish();updateGoldfishUI();
- $("goldfishResult").textContent="スタート！ 金魚をクリック／タップしてすくおう！";
- clearInterval(goldfishTimerId);goldfishLastTime=performance.now();
- goldfishTimerId=setInterval(()=>{
-  if(!goldfishActive)return;
-  goldfishTime=Math.max(0,goldfishTime-1);updateGoldfishUI();
-  if(goldfishTime<=0)finishGoldfish("時間切れ！");
- },1000);
- cancelAnimationFrame(goldfishAnimId);
- const animate=(now)=>{
-  if(!goldfishActive)return;
-  const dt=Math.min(.05,(now-goldfishLastTime)/1000||0);goldfishLastTime=now;
-  goldfishFish.forEach(f=>{
-   f.x+=f.vx*dt;f.y+=f.vy*dt;
-   if(f.x<.04||f.x>.96)f.vx*=-1;
-   if(f.y<.08||f.y>.92)f.vy*=-1;
-   f.x=Math.max(.04,Math.min(.96,f.x));f.y=Math.max(.08,Math.min(.92,f.y));
-  });
-  drawGoldfishPond(now);goldfishAnimId=requestAnimationFrame(animate);
- };
- goldfishAnimId=requestAnimationFrame(animate);
-}
-function scoopGoldfish(event){
- if(!goldfishActive)return;
- const rect=goldfishCanvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
- goldfishPointer={x,y,down:true};
- // ぽいの1回分の範囲に入った金魚は、1匹だけでなく全部まとめてすくう。
- const scoopRadius=43;
- const caughtFish=[];
- const remainingFish=[];
- goldfishFish.forEach(f=>{
-  const dx=f.x*rect.width-x,dy=f.y*rect.height-y;
-  const distance=Math.hypot(dx,dy);
-  if(distance<=scoopRadius+f.size*.3)caughtFish.push(f);
-  else remainingFish.push(f);
- });
- goldfishFish=remainingFish;
- if(caughtFish.length>0){
-  const redCount=caughtFish.filter(f=>f.type==="red").length;
-  const blackCount=caughtFish.filter(f=>f.type==="black").length;
-  const goldCount=caughtFish.filter(f=>f.type==="gold").length;
-  const gained=caughtFish.reduce((sum,f)=>sum+f.value,0);
-  goldfishCaught+=caughtFish.length;
-  goldfishPrizeTotal+=gained;
-  // 紙の消耗は金魚の匹数ではなく、ぽいを1回使った分だけ。
-  goldfishPaper=Math.max(0,goldfishPaper-27);
-  const details=[];
-  if(redCount)details.push(`赤${redCount}匹×1`);
-  if(blackCount)details.push(`黒${blackCount}匹×2`);
-  if(goldCount)details.push(`金${goldCount}匹×5`);
-  $("goldfishResult").textContent=`🎉 ${caughtFish.length}匹まとめてゲット！ ${details.join(" ／ ")} ／ 合計＋${gained}コイン`;
- }else{
-  goldfishPaper=Math.max(0,goldfishPaper-12);
-  $("goldfishResult").textContent="おしい！ 金魚に届かなかった… 紙が少し弱くなったよ。";
- }
- updateGoldfishUI();drawGoldfishPond();
- if(goldfishPaper<=0)finishGoldfish("ぽいの紙が破れた！");
- else if(goldfishFish.length===0)finishGoldfish("池の金魚をすくいきった！");
-}
-function finishGoldfish(reason){
- if(!goldfishActive)return;
- goldfishActive=false;clearInterval(goldfishTimerId);cancelAnimationFrame(goldfishAnimId);
- medals+=goldfishPrizeTotal;updateWallet();updateGoldfishUI();
- const net=goldfishPrizeTotal-goldfishEntryFee;
- $("goldfishResult").textContent=`${reason} すくった数：${goldfishCaught}匹 ／ 払い戻し：${goldfishPrizeTotal}コイン ／ 差し引き：${net>=0?"+":""}${net}コイン`;
- goldfishPointer=null;drawGoldfishPond();
-}
-goldfishCanvas.addEventListener("pointerdown",e=>{if(goldfishActive){e.preventDefault();goldfishCanvas.setPointerCapture(e.pointerId);scoopGoldfish(e);}});
-goldfishCanvas.addEventListener("pointerup",()=>{if(goldfishPointer)goldfishPointer.down=false;});
-goldfishCanvas.addEventListener("pointercancel",()=>{if(goldfishPointer)goldfishPointer.down=false;});
-window.addEventListener("resize",resizeGoldfishCanvas);
 
 const slotBet=10;
-let slotSpinning=false;
+let slotSpinning=false,slotTicker=null;
 const slotSymbols=["🍒","⭐","🔔","💎","🥕","7️⃣"];
 const slotMultipliers={"🍒":5,"⭐":10,"🔔":8,"💎":20,"🥕":3,"7️⃣":50};
+let slotIndexes=[0,1,2],slotStopped=[true,true,true],slotFinalSymbols=["🍒","⭐","🔔"];
 function updateSlotControls(){
- // スロットはレース中でも遊べる。回転中だけ連打を防ぐ。
  $("slotSpinBtn").disabled=slotSpinning||gameOver;
+ for(let i=0;i<3;i++)$("slotStop"+(i+1)).disabled=!slotSpinning||slotStopped[i]||gameOver;
 }
 function spinSlot(){
  if(gameOver||slotSpinning)return;
- // コイン不足時は自動で借りず、画面上部の「コインを借りる」から枚数を選んでもらう。
  if(medals<slotBet){
-  $("slotResult").textContent="メダルが足りません。上の「コインを借りる」で枚数を選んでください。";
+  $("slotResult").textContent="メダルが足りません。上の「コインを借りる」から借りてください。";
   return;
  }
- slotSpinning=true;
  medals-=slotBet;
  updateWallet();
+ slotSpinning=true;
+ slotStopped=[false,false,false];
+ // リールごとに開始位置をずらし、表示中の絵柄を見て止められるようにする。
+ slotIndexes=slotSymbols.map(()=>Math.floor(Math.random()*slotSymbols.length)).slice(0,3);
+ for(let i=0;i<3;i++){
+  $("slotStop"+(i+1)).textContent=`STOP ${i+1}`;
+  $("slotReel"+(i+1)).textContent=slotSymbols[slotIndexes[i]];
+  $("slotReel"+(i+1)).classList.add("spinning");
+ }
+ $("slotResult").textContent="回転中！ 各リールのSTOPボタンを押して止めよう。";
  updateSlotControls();
- $("slotResult").textContent="10枚BET！ リール回転中…";
- const reels=[ $("slotReel1"), $("slotReel2"), $("slotReel3") ];
- const stopped=[false,false,false],result=["","",""];
- reels.forEach(el=>el.classList.add("spinning"));
- const ticker=setInterval(()=>{
-  reels.forEach((el,i)=>{if(!stopped[i])el.textContent=slotSymbols[Math.floor(Math.random()*slotSymbols.length)]});
- },85);
- const stopReel=(index,delay)=>setTimeout(()=>{
-  const symbol=slotSymbols[Math.floor(Math.random()*slotSymbols.length)];
-  result[index]=symbol;stopped[index]=true;
-  reels[index].textContent=symbol;reels[index].classList.remove("spinning");
-  if(index===2){
-   clearInterval(ticker);
-   const win=result[0]===result[1]&&result[1]===result[2];
-   const multiplier=win?(slotMultipliers[result[0]]||0):0;
-   const prize=slotBet*multiplier;
-   if(prize>0){
-    medals+=prize;
-    $("slotResult").textContent=`🎉 大当たり！ ${result.join(" ")} ／ ${prize}枚払い戻し（×${multiplier}）`;
-   }else{
-    $("slotResult").textContent=`${result.join(" ")} ／ はずれ！ また挑戦してね`;
-   }
-   slotSpinning=false;
-   updateWallet();
-   updateSlotControls();
+ clearInterval(slotTicker);
+ slotTicker=setInterval(()=>{
+  for(let i=0;i<3;i++){
+   if(slotStopped[i])continue;
+   slotIndexes[i]=(slotIndexes[i]+1)%slotSymbols.length;
+   $("slotReel"+(i+1)).textContent=slotSymbols[slotIndexes[i]];
   }
- },delay);
- stopReel(0,850);stopReel(1,1350);stopReel(2,1850);
+ },115);
+}
+function stopSlotReel(index){
+ if(gameOver||!slotSpinning||slotStopped[index])return;
+ slotStopped[index]=true;
+ slotFinalSymbols[index]=slotSymbols[slotIndexes[index]];
+ $("slotReel"+(index+1)).textContent=slotFinalSymbols[index];
+ $("slotReel"+(index+1)).classList.remove("spinning");
+ $("slotStop"+(index+1)).textContent="STOP済";
+ $("slotResult").textContent=`${index+1}番リールを ${slotFinalSymbols[index]} で停止！ 残り${slotStopped.filter(v=>!v).length}つ`;
+ if(slotStopped.every(Boolean))finishSlot();
+ updateSlotControls();
+}
+function finishSlot(){
+ clearInterval(slotTicker);slotTicker=null;slotSpinning=false;
+ const result=slotFinalSymbols.slice();
+ const win=result[0]===result[1]&&result[1]===result[2];
+ const multiplier=win?(slotMultipliers[result[0]]||0):0;
+ const prize=slotBet*multiplier;
+ if(prize>0){
+  const repaid=creditMedals(prize);
+  $("slotResult").textContent=`🎉 大当たり！ ${result.join(" ")} ／ ${prize}コイン獲得${repaid>0?`（借金を${repaid}枚自動返済！）`:""}`;
+ }else{
+  $("slotResult").textContent=`${result.join(" ")} ／ はずれ！ 目押しでもう一度挑戦！`;
+ }
+ for(let i=0;i<3;i++)$("slotStop"+(i+1)).textContent=`STOP ${i+1}`;
+ updateSlotControls();
 }
 
 function startRace(){if(gameOver||running)return;if(slotSpinning){setTimeout(startRace,250);return;}if(!Object.values(bets).some(v=>v>0)){$("result").textContent="先にBETしてください。";return}running=true;clearInterval(timer);$("raceStatus").textContent="レース中";$("rouletteBtn").disabled=false;updateSlotControls();$("centerNote").textContent="スタート！";$("result").textContent="各馬が走り出した！";field.forEach(h=>h.progress=0);buildRunners();let start=performance.now(),last=start;const duration=19000;
@@ -587,10 +423,10 @@ window.addEventListener("resize",()=>{if(horseRenderer){makeHorse3D();}});
 function finish(){running=false;$("rouletteBtn").disabled=true;$("useItemBtn").disabled=true;$("raceStatus").textContent="レース終了";let order=field.map((h,i)=>({i,p:h.progress})).sort((a,b)=>b.p-a.p).map(x=>x.i);
  // ゴール後は順位ごとに位置をずらし、6頭が同じ場所に重ならないようにする。
  order.forEach((horseIndex,rank)=>{field[horseIndex].progress=1-rank*0.032;place(horseIndex);});
- let payout=0;for(let [k,v] of Object.entries(bets)){let c=cells().find(c=>c.k===k);if(!c)continue;let hit=mode==="win"?order[0]===c.a:(order.slice(0,2).includes(c.a)&&order.slice(0,2).includes(c.b));if(hit)payout+=Math.floor(v*c.odds)}medals+=payout;let won=payout>0;$("result").textContent=won?`🎉 WIN！ 払い戻し ${payout} 枚`:"今回はハズレ…";$("payout").textContent="着順："+order.map((i,k)=>`${k+1}着 ${i+1}番 ${field[i].name}`).join(" ／ ");balls+=Math.random()<.45?1:0;$("balls").textContent=balls;if(balls>=3)$("bonusBtn").disabled=false;if(medals===0){$("payout").textContent+=" ／ メダルがなくなりました。上の「コインを借りる」から必要な枚数を選んでください。";}updateWallet();updateSlotControls();$("centerNote").textContent=won?"WIN!":"FINISH";$("centerNote").style.color=won?"#ffe45f":"white";$("rouletteResult").textContent="レース終了";setTimeout(()=>{if(!running&&!gameOver){initRace();$("raceStatus").textContent="次のレース BET受付中";$("result").textContent="次のレースの予想をしよう！";$("payout").textContent=""}},3500)}
+ let payout=0;for(let [k,v] of Object.entries(bets)){let c=cells().find(c=>c.k===k);if(!c)continue;let hit=mode==="win"?order[0]===c.a:(order.slice(0,2).includes(c.a)&&order.slice(0,2).includes(c.b));if(hit)payout+=Math.floor(v*c.odds)}const repaid=creditMedals(payout);let won=payout>0;$("result").textContent=won?`🎉 WIN！ 払い戻し ${payout} 枚`:"今回はハズレ…";$("payout").textContent="着順："+order.map((i,k)=>`${k+1}着 ${i+1}番 ${field[i].name}`).join(" ／ ")+(repaid>0?` ／ 借金を${repaid}枚自動返済！`:"");balls+=Math.random()<.45?1:0;$("balls").textContent=balls;if(balls>=3)$("bonusBtn").disabled=false;if(medals===0){$("payout").textContent+=" ／ メダルがなくなりました。上の「コインを借りる」から必要な枚数を選んでください。";}updateWallet();updateSlotControls();$("centerNote").textContent=won?"WIN!":"FINISH";$("centerNote").style.color=won?"#ffe45f":"white";$("rouletteResult").textContent="レース終了";setTimeout(()=>{if(!running&&!gameOver){initRace();$("raceStatus").textContent="次のレース BET受付中";$("result").textContent="次のレースの予想をしよう！";$("payout").textContent=""}},3500)}
 $("rouletteBtn").onclick=()=>{if(!running)return;let eligible=Object.keys(bets).filter(k=>bets[k]>0).flatMap(k=>{let c=cells().find(c=>c.k===k);return c?[c.a,...(c.b===null?[]:[c.b])]:[]});eligible=[...new Set(eligible)];if(!eligible.length)return;targetHorse=eligible[Math.floor(Math.random()*eligible.length)];itemType=["ニンジン","大根","とうもろこし"][Math.floor(Math.random()*3)];items++;$("rouletteResult").textContent=`${targetHorse+1}番に停止！`; $("itemCount").textContent=`アイテム ${items}個（${itemType}）`;$("supportLog").textContent=`${targetHorse+1}番 ${field[targetHorse].name} 用の${itemType}を獲得！`;$("useItemBtn").disabled=false}
 $("useItemBtn").onclick=()=>{if(!running||items<=0||targetHorse===null)return;items--;$("r"+targetHorse).style.filter="drop-shadow(0 0 9px gold)";field[targetHorse].boostUntil=performance.now()+3000;$("supportLog").textContent=`${targetHorse+1}番に${itemType}を投げた！一時加速！`;$("itemCount").textContent=`アイテム ${items}個`;if(items===0)$("useItemBtn").disabled=true}
-$("bonusBtn").onclick=()=>{if(gameOver||balls<3)return;balls-=3;$("balls").textContent=balls;$("bonusBtn").disabled=true;let r=Math.random(),rank=r<.65?"ボーナス牧場":r<.92?"スペシャル牧場":"超ウルトラ牧場";let prize=rank==="ボーナス牧場"?20:rank==="スペシャル牧場"?60:150;medals+=prize;updateWallet();$("bonusLog").textContent=`🎊 ${rank}！ ${prize}枚獲得！（試作の仮配当）`}
+$("bonusBtn").onclick=()=>{if(gameOver||balls<3)return;balls-=3;$("balls").textContent=balls;$("bonusBtn").disabled=true;let r=Math.random(),rank=r<.65?"ボーナス牧場":r<.92?"スペシャル牧場":"超ウルトラ牧場";let prize=rank==="ボーナス牧場"?20:rank==="スペシャル牧場"?60:150;const repaid=creditMedals(prize);$("bonusLog").textContent=`🎊 ${rank}！ ${prize}枚獲得！${repaid>0?` 借金を${repaid}枚自動返済！`:""}（試作の仮配当）`}
 
 $("borrowBtn").onclick=()=>{
  if(gameOver)return;
@@ -604,10 +440,18 @@ $("borrowBtn").onclick=()=>{
  }
  if(gameOver) $("borrowBtn").disabled=true;
 };
+
+$("betGrid").addEventListener("click",event=>{
+ const cell=event.target.closest("button[data-key]");
+ if(!cell||gameOver||running)return;
+ selected=cell.dataset.key;
+ renderBets();
+});
+$("oneBtn").onclick=()=>addBet(1);
 $("slotSpinBtn").onclick=spinSlot;
 $("restartGameBtn").onclick=()=>window.location.reload();
-$("racePageTab").onclick=()=>showGamePage("race");$("slotPageTab").onclick=()=>showGamePage("slot");$("goldfishPageTab").onclick=()=>showGamePage("goldfish");$("goldfishStartBtn").onclick=startGoldfish;resizeGoldfishCanvas();
-$("winTab").onclick=()=>{if(!running)setMode("win")};$("quinellaTab").onclick=()=>{if(!running)setMode("quinella")};$("tenBtn").onclick=()=>addBet(10);$("clearBtn").onclick=()=>{if(!gameOver&&selected){medals+=bets[selected]||0;delete bets[selected];updateWallet();renderBets()}};$("startBtn").onclick=startRace;
+$("racePageTab").onclick=()=>showGamePage("race");$("slotPageTab").onclick=()=>showGamePage("slot");
+$("winTab").onclick=()=>{if(!running)setMode("win")};$("quinellaTab").onclick=()=>{if(!running)setMode("quinella")};$("tenBtn").onclick=()=>addBet(10);$("clearBtn").onclick=()=>{if(!gameOver&&selected){creditMedals(bets[selected]||0);delete bets[selected];renderBets()}};$("startBtn").onclick=startRace;
 updateWallet();initRace();updateSlotControls();showGamePage("race");
 if(window.THREE){makeHorse3D();animateHorse3D();}
 </script>
