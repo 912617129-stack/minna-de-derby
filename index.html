@@ -120,6 +120,14 @@
 </div>
 
 </div>
+<div id="gameOverOverlay" class="gameover-overlay" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+ <div class="gameover-card">
+  <h2 id="gameOverTitle">GAME OVER</h2>
+  <p id="gameOverMessage">借金が一定額に達しました。</p>
+  <p>今回の記録：借金 <b id="gameOverDebt">0</b> 枚</p>
+  <button class="gold" id="restartGameBtn">もう一度遊ぶ</button>
+ </div>
+</div>
 <script>
 const names=["チビィ","ノマール","ノッポン","ヨコヅナ","サクラ","キング"],styles=["逃げ","先行","差し","追込","先行","差し"],body=["小柄","標準","長身","大型","標準","大型"];
 let medals=50,debt=0,balls=0,items=0,itemType="",targetHorse=null,mode="win",bets={},selected=null,seconds=30,timer=null,running=false,field=[],weather="晴れ",distance=1600,gameOver=false;
@@ -147,9 +155,14 @@ function oddsFor(a,b=null){
 function oddsClass(o){return o<10?"white":o<100?"yellow":"red"}
 function cells(){let arr=[];if(mode==="win"){for(let i=0;i<6;i++)arr.push({k:String(i),a:i,b:null,label:`${i+1}番 ${field[i].name}`,odds:oddsFor(i)})}else{for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)arr.push({k:`${i}-${j}`,a:i,b:j,label:`${i+1}番－${j+1}番`,odds:oddsFor(i,j)})}return arr}
 function setMode(m){if(gameOver)return;mode=m;$("winTab").classList.toggle("selected",m==="win");$("quinellaTab").classList.toggle("selected",m==="quinella");selected=null;renderBets()}
+function selectBetCell(k){
+ if(gameOver||running)return;
+ selected=k;
+ renderBets();
+}
 function renderBets(){
  const arr=cells();
- $("betGrid").innerHTML=arr.map(c=>`<button type="button" class="betcell ${selected===c.k?'selected':''}" data-key="${c.k}" ${gameOver||running?'disabled':''}>${c.label}<b class="${oddsClass(c.odds)}">${c.odds.toFixed(1)}倍</b><span class="small">BET中：${bets[c.k]||0}枚</span><span class="small">${selected===c.k?'✓ 選択中':'クリックして選択'}</span></button>`).join("");
+ $("betGrid").innerHTML=arr.map(c=>`<button type="button" class="betcell ${selected===c.k?'selected':''}" data-key="${c.k}" onclick="selectBetCell('${c.k}')" ${gameOver||running?'disabled':''}>${c.label}<b class="${oddsClass(c.odds)}">${c.odds.toFixed(1)}倍</b><span class="small">BET中：${bets[c.k]||0}枚</span><span class="small">${selected===c.k?'✓ 選択中':'クリックして選択'}</span></button>`).join("");
  const c=arr.find(x=>x.k===selected);
  $("chosen").textContent=c?c.label:"未選択";
  $("cellBet").textContent=c?(bets[c.k]||0):0;
@@ -441,12 +454,6 @@ $("borrowBtn").onclick=()=>{
  if(gameOver) $("borrowBtn").disabled=true;
 };
 
-$("betGrid").addEventListener("click",event=>{
- const cell=event.target.closest("button[data-key]");
- if(!cell||gameOver||running)return;
- selected=cell.dataset.key;
- renderBets();
-});
 $("oneBtn").onclick=()=>addBet(1);
 $("slotSpinBtn").onclick=spinSlot;
 $("restartGameBtn").onclick=()=>window.location.reload();
@@ -455,13 +462,6 @@ $("winTab").onclick=()=>{if(!running)setMode("win")};$("quinellaTab").onclick=()
 updateWallet();initRace();updateSlotControls();showGamePage("race");
 if(window.THREE){makeHorse3D();animateHorse3D();}
 </script>
-<div id="gameOverOverlay" class="gameover-overlay" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
- <div class="gameover-card">
-  <h2 id="gameOverTitle">GAME OVER</h2>
-  <p id="gameOverMessage">借金が一定額に達しました。</p>
-  <p>今回の記録：借金 <b id="gameOverDebt">0</b> 枚</p>
-  <button class="gold" id="restartGameBtn">もう一度遊ぶ</button>
- </div>
-</div>
+
 
 </body></html>
