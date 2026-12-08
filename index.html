@@ -37,6 +37,37 @@
 .slot-instructions{max-width:650px;margin:9px auto;color:#f5e6bf;text-align:center;line-height:1.6;font-size:13px}
 .bet-actions{margin-top:10px}
 .betcell.selected{background:#765b24;border:2px solid #ffe078;box-shadow:0 0 0 2px #ffdf6870}
+
+/* 常時表示のメダル残高 */
+header .wallet{
+ position:fixed;
+ top:8px;
+ right:12px;
+ z-index:1200;
+ margin:0;
+ padding:6px;
+ gap:7px;
+ background:#080e0b;
+ border:1px solid #80662f;
+ border-radius:12px;
+ box-shadow:0 5px 18px #0009;
+}
+header{
+ position:sticky;
+ top:0;
+ z-index:1100;
+ padding-right:270px;
+}
+@media(max-width:620px){
+ header{padding-right:180px;min-height:62px}
+ header h1{max-width:145px;font-size:14px}
+ header .wallet{top:5px;right:5px;gap:4px;padding:4px}
+ header .wallet-stat{min-width:72px;padding:5px 7px}
+ header .wallet-stat span{font-size:9px}
+ header .wallet-stat strong b{font-size:18px}
+ header .wallet-stat strong small{font-size:10px}
+}
+
 </style></head><body>
 <header>
  <h1>🏇 もっと、みんなでダービー風</h1>
