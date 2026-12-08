@@ -11,13 +11,61 @@
 .gameover-card h2{font-size:34px;color:#ff6868;margin:0 0 10px}
 .gameover-card p{line-height:1.7;margin:8px 0 18px}
 .gameover-card button{font-size:17px;font-weight:900;padding:12px 22px}
+
+.wallet{display:flex;gap:8px;align-items:stretch}
+.wallet-stat{display:flex;flex-direction:column;min-width:118px;padding:7px 12px;border-radius:10px;border:1px solid #71866c;background:#1b2b22}
+.wallet-stat span{font-size:11px;color:#d6dfd2}
+.wallet-stat strong{display:flex;align-items:baseline;gap:5px;line-height:1.1}
+.wallet-stat strong b{font-size:26px;color:#ffdf76;font-variant-numeric:tabular-nums}
+.wallet-stat strong small{font-size:12px;color:#f6f3df}
+.debt-stat{border-color:#a66a57;background:#321f1d}
+.debt-stat strong b{color:#ff9588}
+.loan-panel{border:2px solid #b88b42;background:linear-gradient(120deg,#24372a,#1a2821)}
+.loan-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.loan-explain{margin:7px 0;color:#e6e8d8;line-height:1.65}
+.loan-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.loan-controls select{min-width:125px;font-weight:800}
+.loan-message{min-height:20px;margin:7px 0 0;color:#ffdf76;font-size:13px}
+.risk-rule{padding:9px 11px;border-radius:9px;background:#301f1d;border:1px solid #85564c;color:#ffe1d6;line-height:1.55;font-size:13px}
+@media(max-width:620px){header{align-items:flex-start}.wallet{width:100%}.wallet-stat{flex:1}.wallet-stat strong b{font-size:24px}}
 </style></head><body>
-<header><h1>🏇 もっと、みんなでダービー風 v4</h1><div class="wallet">メダル <b id="medals">50</b> 枚　借金 <b id="debt">0</b> 枚</div></header>
+<header>
+ <h1>🏇 もっと、みんなでダービー風</h1>
+ <div class="wallet" aria-label="メダル残高">
+  <div class="wallet-stat medal-stat"><span>💰 所持メダル</span><strong><b id="medals">50</b><small>枚</small></strong></div>
+  <div class="wallet-stat debt-stat"><span>⚠️ 借金</span><strong><b id="debt">0</b><small>枚</small></strong></div>
+ </div>
+</header>
 <div class="wrap">
 <div class="tabs topnav" role="tablist" aria-label="ゲーム画面">
  <button id="racePageTab" class="topnav-btn active" role="tab" aria-selected="true">🏇 レース</button>
  <button id="slotPageTab" class="topnav-btn" role="tab" aria-selected="false">🎰 スロット</button>
 </div>
+<section class="panel loan-panel" id="loanPanel">
+ <div class="loan-head">
+  <b style="font-size:17px;color:#ffda67">💳 コインを借りる</b>
+  <span class="pill">借りる枚数は自分で選べます</span>
+ </div>
+ <p class="loan-explain">メダルが足りないときは、借りたい枚数を選んで「借りる」を押してください。借りた分は所持メダルに加算され、同じ枚数が借金に加わります。</p>
+ <div class="loan-controls">
+  <label for="loanAmount">借りる枚数：</label>
+  <select id="loanAmount">
+   <option value="10">10枚</option>
+   <option value="20">20枚</option>
+   <option value="50" selected>50枚</option>
+   <option value="100">100枚</option>
+   <option value="200">200枚</option>
+   <option value="500">500枚</option>
+  </select>
+  <button id="borrowBtn" class="gold">💰 この枚数を借りる</button>
+ </div>
+ <p id="loanMessage" class="loan-message" aria-live="polite">次のゲームオーバー判定：借金100枚に到達したとき</p>
+ <div class="risk-rule">
+  <b>⚠️ ゲームオーバーのルール</b><br>
+  借金が <b>100枚・200枚・300枚・400枚…</b> に到達するたびに、毎回 <b>2分の1（50％）</b> の確率でゲームオーバーになります。判定を回避すると、その次の100枚の節目でまた50％判定があります。<br>
+  <span>例：借金が80枚のときに30枚借りると、100枚に到達するので50％判定が1回あります。</span>
+ </div>
+</section>
 <div id="racePage" class="tabpage">
 <section class="panel"><div class="bar"><b>出馬表・レース条件</b><div class="row"><span class="pill" id="weather">☀ 晴れ</span><span class="pill" id="distance">1600m</span><span class="pill">6頭立て</span><span class="pill">右回り</span></div></div><div class="horseinfo" id="horseInfo"></div><p class="small">脚質・体型・印・直近戦績・調子を見て予想。内部能力は非公開です。</p></section>
 
@@ -92,7 +140,15 @@ function renderBets(){
 function summary(){let entries=Object.entries(bets).filter(x=>x[1]>0);$("betSummary").innerHTML=entries.length?entries.map(([k,v])=>{let c=cells().find(c=>c.k===k);return `${c?.label||k}：${v}枚（${c?.odds.toFixed(1)||"?"}倍）`}).join("<br>"):"まだBETしていません。"}
 function startTimer(){if(gameOver)return;clearInterval(timer);timer=setInterval(()=>{if(gameOver||running){clearInterval(timer);return}seconds--;$("timer").textContent=seconds;if(seconds<=0){clearInterval(timer);startRace()}},1000)}
 function addBet(n){if(gameOver||running||!selected)return;let current=bets[selected]||0;let actual=Math.min(n,99-current,medals);if(actual<=0)return;bets[selected]=current+actual;medals-=actual;updateWallet();renderBets()}
-function updateWallet(){$("medals").textContent=medals;$("debt").textContent=debt}
+function updateWallet(){
+ $("medals").textContent=medals;
+ $("debt").textContent=debt;
+ const next=Math.floor(debt/100+1)*100;
+ const riskText=gameOver
+  ? "ゲームオーバーになりました。"
+  : `現在の借金：${debt}枚 ／ 次の判定：借金${next}枚に到達したとき（50％）`;
+ $("loanMessage").textContent=riskText;
+}
 
 function triggerGameOver(threshold){
  gameOver=true;
@@ -101,15 +157,17 @@ function triggerGameOver(threshold){
  slotSpinning=false;
  $("raceStatus").textContent="GAME OVER";
  $("result").textContent=`借金${threshold}枚到達！ゲームオーバー`;
- $("payout").textContent="借金が100枚の倍数に達したため、ゲームオーバーになりました。";
+ $("payout").textContent="借金が100枚・200枚・300枚…の節目に達したとき、毎回2分の1（50％）で行うゲームオーバー判定に当たりました。";
  $("slotResult").textContent="GAME OVER";
  $("rouletteBtn").disabled=true;
  $("useItemBtn").disabled=true;
  $("bonusBtn").disabled=true;
  $("startBtn").disabled=true;
+ $("borrowBtn").disabled=true;
+ $("loanAmount").disabled=true;
  updateSlotControls();
  $("gameOverDebt").textContent=debt;
- $("gameOverMessage").textContent=`借金が${threshold}枚に到達！ 50%の判定に当たってしまいました。`;
+ $("gameOverMessage").textContent=`借金が${threshold}枚に到達しました。100枚ごとの節目で行う「2分の1（50％）」のゲームオーバー判定に当たりました。`;
  $("gameOverOverlay").classList.add("show");
 }
 function borrowMedals(amount,source){
@@ -127,6 +185,7 @@ function borrowMedals(amount,source){
   }
   const safeMessage=`借金${milestone*100}枚のゲームオーバー判定は回避！ 次は${(milestone+1)*100}枚で判定。`;
   if(source==="slot")$("slotResult").textContent=safeMessage;
+  else if(source==="manual")$("loanMessage").textContent=safeMessage;
   else $("payout").textContent+=( $("payout").textContent?" ／ ":"")+safeMessage;
  }
  return !gameOver;
@@ -156,10 +215,10 @@ function updateSlotControls(){
 }
 function spinSlot(){
  if(gameOver||slotSpinning)return;
- // 所持メダルが10枚未満なら、既存の借入ルールに合わせて10枚借りる。
+ // コイン不足時は自動で借りず、画面上部の「コインを借りる」から枚数を選んでもらう。
  if(medals<slotBet){
-  if(!borrowMedals(10,"slot"))return;
-  $("slotResult").textContent="メダル不足のため10枚借入。スロットを回します！";
+  $("slotResult").textContent="メダルが足りません。上の「コインを借りる」で枚数を選んでください。";
+  return;
  }
  slotSpinning=true;
  medals-=slotBet;
@@ -283,10 +342,23 @@ function animateHorse3D(){
 }
 window.addEventListener("resize",()=>{if(horseRenderer){makeHorse3D();}});
 
-function finish(){running=false;$("rouletteBtn").disabled=true;$("useItemBtn").disabled=true;$("raceStatus").textContent="レース終了";let order=field.map((h,i)=>({i,p:h.progress})).sort((a,b)=>b.p-a.p).map(x=>x.i);let payout=0;for(let [k,v] of Object.entries(bets)){let c=cells().find(c=>c.k===k);if(!c)continue;let hit=mode==="win"?order[0]===c.a:(order.slice(0,2).includes(c.a)&&order.slice(0,2).includes(c.b));if(hit)payout+=Math.floor(v*c.odds)}medals+=payout;let won=payout>0;$("result").textContent=won?`🎉 WIN！ 払い戻し ${payout} 枚`:"今回はハズレ…";$("payout").textContent="着順："+order.map((i,k)=>`${k+1}着 ${i+1}番 ${field[i].name}`).join(" ／ ");balls+=Math.random()<.45?1:0;$("balls").textContent=balls;if(balls>=3)$("bonusBtn").disabled=false;if(medals===0){if(borrowMedals(10,"race"))$("payout").textContent+=" ／ メダル切れ：10枚借入";}updateWallet();updateSlotControls();$("centerNote").textContent=won?"WIN!":"FINISH";$("centerNote").style.color=won?"#ffe45f":"white";$("rouletteResult").textContent="レース終了";setTimeout(()=>{if(!running&&!gameOver){initRace();$("raceStatus").textContent="次のレース BET受付中";$("result").textContent="次のレースの予想をしよう！";$("payout").textContent=""}},3500)}
+function finish(){running=false;$("rouletteBtn").disabled=true;$("useItemBtn").disabled=true;$("raceStatus").textContent="レース終了";let order=field.map((h,i)=>({i,p:h.progress})).sort((a,b)=>b.p-a.p).map(x=>x.i);let payout=0;for(let [k,v] of Object.entries(bets)){let c=cells().find(c=>c.k===k);if(!c)continue;let hit=mode==="win"?order[0]===c.a:(order.slice(0,2).includes(c.a)&&order.slice(0,2).includes(c.b));if(hit)payout+=Math.floor(v*c.odds)}medals+=payout;let won=payout>0;$("result").textContent=won?`🎉 WIN！ 払い戻し ${payout} 枚`:"今回はハズレ…";$("payout").textContent="着順："+order.map((i,k)=>`${k+1}着 ${i+1}番 ${field[i].name}`).join(" ／ ");balls+=Math.random()<.45?1:0;$("balls").textContent=balls;if(balls>=3)$("bonusBtn").disabled=false;if(medals===0){$("payout").textContent+=" ／ メダルがなくなりました。上の「コインを借りる」から必要な枚数を選んでください。";}updateWallet();updateSlotControls();$("centerNote").textContent=won?"WIN!":"FINISH";$("centerNote").style.color=won?"#ffe45f":"white";$("rouletteResult").textContent="レース終了";setTimeout(()=>{if(!running&&!gameOver){initRace();$("raceStatus").textContent="次のレース BET受付中";$("result").textContent="次のレースの予想をしよう！";$("payout").textContent=""}},3500)}
 $("rouletteBtn").onclick=()=>{if(!running)return;let eligible=Object.keys(bets).filter(k=>bets[k]>0).flatMap(k=>{let c=cells().find(c=>c.k===k);return c?[c.a,...(c.b===null?[]:[c.b])]:[]});eligible=[...new Set(eligible)];if(!eligible.length)return;targetHorse=eligible[Math.floor(Math.random()*eligible.length)];itemType=["ニンジン","大根","とうもろこし"][Math.floor(Math.random()*3)];items++;$("rouletteResult").textContent=`${targetHorse+1}番に停止！`; $("itemCount").textContent=`アイテム ${items}個（${itemType}）`;$("supportLog").textContent=`${targetHorse+1}番 ${field[targetHorse].name} 用の${itemType}を獲得！`;$("useItemBtn").disabled=false}
 $("useItemBtn").onclick=()=>{if(!running||items<=0||targetHorse===null)return;items--;$("r"+targetHorse).style.filter="drop-shadow(0 0 9px gold)";field[targetHorse].boostUntil=performance.now()+3000;$("supportLog").textContent=`${targetHorse+1}番に${itemType}を投げた！一時加速！`;$("itemCount").textContent=`アイテム ${items}個`;if(items===0)$("useItemBtn").disabled=true}
 $("bonusBtn").onclick=()=>{if(gameOver||balls<3)return;balls-=3;$("balls").textContent=balls;$("bonusBtn").disabled=true;let r=Math.random(),rank=r<.65?"ボーナス牧場":r<.92?"スペシャル牧場":"超ウルトラ牧場";let prize=rank==="ボーナス牧場"?20:rank==="スペシャル牧場"?60:150;medals+=prize;updateWallet();$("bonusLog").textContent=`🎊 ${rank}！ ${prize}枚獲得！（試作の仮配当）`}
+
+$("borrowBtn").onclick=()=>{
+ if(gameOver)return;
+ const amount=Number($("loanAmount").value);
+ if(!Number.isInteger(amount)||amount<=0)return;
+ const survived=borrowMedals(amount,"manual");
+ updateWallet();
+ if(survived){
+  const next=Math.floor(debt/100+1)*100;
+  $("loanMessage").textContent=`${amount}枚借りました。所持メダルに${amount}枚追加。次の50％判定は借金${next}枚に到達したときです。`;
+ }
+ if(gameOver) $("borrowBtn").disabled=true;
+};
 $("slotSpinBtn").onclick=spinSlot;
 $("restartGameBtn").onclick=()=>window.location.reload();
 $("racePageTab").onclick=()=>showGamePage("race");$("slotPageTab").onclick=()=>showGamePage("slot");
