@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>もっと、みんなでダービー風 3Dホース版</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101915;color:#f6f3df;font-family:system-ui,"Noto Sans JP",sans-serif}header{background:#080e0b;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid #80662f}h1{font-size:22px;color:#ffda67;margin:0}.wallet{font-weight:800}.wallet b{color:#ffdc62}.wrap{max-width:1100px;margin:auto;padding:14px;display:grid;gap:12px}.panel{background:#192920;border:1px solid #52694e;border-radius:12px;padding:13px}.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.small{font-size:12px;color:#bdcabb}button,select{background:#304638;color:#fff;border:1px solid #71866c;border-radius:8px;padding:9px;font:inherit;cursor:pointer}button:disabled{opacity:.4}.gold{background:#d39b27;color:#211706;border:0;font-weight:800}.selected{outline:3px solid #ffdf68}.tabs{display:flex;gap:8px;flex-wrap:wrap}.betgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.betcell{min-height:78px;text-align:center;background:#23392d;padding:10px 5px}.betcell b{display:block;font-size:18px}.white{color:#fff}.yellow{color:#ffdc45}.red{color:#ff6b61}.track{height:360px;position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse,#327d46 0 29%,#2a6e3c 30% 43%,#1c512f 44% 100%);border:5px solid #ad8b4a}.track:before{content:"";position:absolute;inset:7% 9%;border:5px solid #eee4c4;border-radius:50%;box-shadow:0 0 0 7px #ffffff20}.track:after{content:"";position:absolute;inset:19% 22%;border:2px dashed #ffffff70;border-radius:50%}.runner{display:none}#horse3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.centerNote{position:absolute;z-index:1;top:48%;left:50%;transform:translate(-50%,-50%);font-weight:900;text-shadow:0 2px 4px #000;text-align:center}.result{color:#ffdf76;font-weight:800;min-height:24px}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.pill{padding:5px 8px;border-radius:20px;background:#314a38;font-size:12px}.horseinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.horseinfo div{background:#263b2e;padding:7px;border-radius:7px;font-size:13px}.meter{height:7px;background:#39483b;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;background:#f0c64f}.hidden{display:none}.topnav{position:sticky;top:0;z-index:20;background:#101915;padding:7px 0;border-bottom:1px solid #80662f}.topnav-btn{flex:1;min-height:44px;font-weight:900;font-size:16px;background:#1b2b22;border:1px solid #71866c}.topnav-btn.active{background:linear-gradient(180deg,#e0ad3e,#b77b1c);color:#211706;border-color:#ffe08a;box-shadow:0 0 0 2px #f3ce6640}.tabpage{display:block}.tabpage.hidden{display:none}.slotbox{background:linear-gradient(145deg,#351b26,#17121b);border:2px solid #b88b42;border-radius:14px;padding:15px;box-shadow:inset 0 0 18px #f4b94222}.slotreels{display:flex;justify-content:center;gap:10px;margin:14px auto;max-width:420px}.slotreel{flex:1;min-width:0;text-align:center;font-size:clamp(42px,8vw,64px);line-height:1.5;background:linear-gradient(#fff8dc,#e5c98a);color:#21151a;border:4px solid #d7a83e;border-radius:12px;box-shadow:inset 0 0 10px #7b4b18}.slotbet.selected{outline:3px solid #ffe36b;background:#d39b27;color:#211706;font-weight:900}.slotresult{min-height:28px;text-align:center;color:#ffe27a;font-weight:800}.paytable{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}.paytable span{background:#2e2730;border:1px solid #80623a;border-radius:20px;padding:4px 9px;font-size:12px}@keyframes slotFlash{50%{filter:brightness(1.6);transform:translateY(-3px)}}.slotreel.spinning{animation:slotFlash .12s infinite}@keyframes bounce{to{translate:0 -3px}}.runner.running{animation:bounce .2s infinite alternate}
+*{box-sizing:border-box}body{margin:0;background:#101915;color:#f6f3df;font-family:system-ui,"Noto Sans JP",sans-serif}header{background:#080e0b;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid #80662f}h1{font-size:22px;color:#ffda67;margin:0}.wallet{font-weight:800}.wallet b{color:#ffdc62}.wrap{max-width:1100px;margin:auto;padding:14px;display:grid;gap:12px}.panel{background:#192920;border:1px solid #52694e;border-radius:12px;padding:13px}.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.small{font-size:12px;color:#bdcabb}button,select{background:#304638;color:#fff;border:1px solid #71866c;border-radius:8px;padding:9px;font:inherit;cursor:pointer}button:disabled{opacity:.4}.gold{background:#d39b27;color:#211706;border:0;font-weight:800}.selected{outline:3px solid #ffdf68}.tabs{display:flex;gap:8px;flex-wrap:wrap}.betgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.betcell{min-height:78px;text-align:center;background:#23392d;padding:10px 5px}.betcell b{display:block;font-size:18px}.white{color:#fff}.yellow{color:#ffdc45}.red{color:#ff6b61}.track{height:360px;position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse,#327d46 0 29%,#2a6e3c 30% 43%,#1c512f 44% 100%);border:5px solid #ad8b4a}.track:before{content:"";position:absolute;inset:7% 9%;border:5px solid #eee4c4;border-radius:50%;box-shadow:0 0 0 7px #ffffff20}.track:after{content:"";position:absolute;inset:19% 22%;border:2px dashed #ffffff70;border-radius:50%}.runner{display:none}#horse3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.centerNote{position:absolute;z-index:1;top:48%;left:50%;transform:translate(-50%,-50%);font-weight:900;text-shadow:0 2px 4px #000;text-align:center}.result{color:#ffdf76;font-weight:800;min-height:24px}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.pill{padding:5px 8px;border-radius:20px;background:#314a38;font-size:12px}.horseinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.horseinfo div{background:#263b2e;padding:7px;border-radius:7px;font-size:13px}.meter{height:7px;background:#39483b;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;background:#f0c64f}.hidden{display:none}.topnav{position:sticky;top:0;z-index:20;background:#101915;padding:7px 0;border-bottom:1px solid #80662f}.topnav-btn{flex:1;min-height:44px;font-weight:900;font-size:16px;background:#1b2b22;border:1px solid #71866c}.topnav-btn.active{background:linear-gradient(180deg,#e0ad3e,#b77b1c);color:#211706;border-color:#ffe08a;box-shadow:0 0 0 2px #f3ce6640}.topnav-btn.reset-save-btn{background:#44231f;border-color:#c66b55;color:#ffd2c5;flex:0 0 auto}.tabpage{display:block}.tabpage.hidden{display:none}.slotbox{background:linear-gradient(145deg,#351b26,#17121b);border:2px solid #b88b42;border-radius:14px;padding:15px;box-shadow:inset 0 0 18px #f4b94222}.slotreels{display:flex;justify-content:center;gap:10px;margin:14px auto;max-width:420px}.slotreel{flex:1;min-width:0;text-align:center;font-size:clamp(42px,8vw,64px);line-height:1.5;background:linear-gradient(#fff8dc,#e5c98a);color:#21151a;border:4px solid #d7a83e;border-radius:12px;box-shadow:inset 0 0 10px #7b4b18}.slotbet.selected{outline:3px solid #ffe36b;background:#d39b27;color:#211706;font-weight:900}.slotresult{min-height:28px;text-align:center;color:#ffe27a;font-weight:800}.paytable{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}.paytable span{background:#2e2730;border:1px solid #80623a;border-radius:20px;padding:4px 9px;font-size:12px}@keyframes slotFlash{50%{filter:brightness(1.25);transform:translateY(-1px)}}.slotreel.spinning{animation:slotFlash .32s infinite}@keyframes bounce{to{translate:0 -3px}}.runner.running{animation:bounce .2s infinite alternate}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.track{height:300px}.betgrid{grid-template-columns:repeat(2,1fr)}}
 
 .gameover-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:#050807eF}
@@ -113,6 +113,19 @@ header{
 .jackpot-hud{border-color:#dfb84d!important;color:#ffe78b!important;box-shadow:0 0 10px #d89b2b55}
 .jackpot-hud b{color:#fff0a6}
 
+.pusher-jackpot-overlay.hidden{display:none}
+.pusher-jackpot-overlay{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(7,12,10,.86);backdrop-filter:blur(4px)}
+.pusher-jackpot-panel{width:min(100%,390px);padding:13px 15px 14px;text-align:center;border:2px solid #efca63;border-radius:16px;background:linear-gradient(145deg,#4a3216,#1d281e 72%);box-shadow:0 0 28px #ffcf4d66;color:#fff1bb}
+.pusher-jackpot-title{font-size:clamp(17px,3vw,23px);font-weight:1000;letter-spacing:2px;color:#ffe17e;text-shadow:0 2px 8px #d18422}
+.pusher-jackpot-wheel-wrap{width:220px;height:220px;max-width:62vw;max-height:62vw;margin:10px auto 8px;position:relative;display:grid;place-items:center}
+.pusher-jackpot-wheel{width:100%;height:100%;border-radius:50%;border:7px solid #f8dc8a;box-shadow:0 0 0 4px #714719,0 5px 18px #000b;position:relative;background:conic-gradient(from 0deg,#e7b93c 0deg 144deg,#e77b35 144deg 252deg,#7eae60 252deg 316.8deg,#4594a0 316.8deg 349.2deg,#a35ab2 349.2deg 360deg);transition:transform 3.2s cubic-bezier(.08,.72,.12,1);will-change:transform}
+.pusher-jackpot-wheel:after{content:"";position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#fff2b5,#b98324 72%,#684016);border:3px solid #fff0aa;box-shadow:0 2px 8px #0008}
+.pusher-jackpot-wheel-pointer{position:absolute;z-index:2;top:-4px;left:50%;transform:translateX(-50%);font-size:30px;line-height:1;color:#fff4b1;text-shadow:0 2px 4px #000}
+.pusher-jackpot-wheel-center{position:absolute;z-index:3;inset:0;display:grid;place-items:center;font-size:30px;font-weight:1000;color:#3a2108;text-shadow:0 1px #fff2bd;pointer-events:none}
+.pusher-jackpot-status{display:block;min-height:30px;font-size:18px;font-weight:1000;color:#ffe17a}
+.pusher-jackpot-odds{display:block;margin-top:5px;font-size:11px;line-height:1.5;color:#eadcb6}
+
+
 
 /* Independent dice challenge */
 .dice-intro{line-height:1.6}
@@ -174,6 +187,7 @@ header{
  .casino-number-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
  .casino-number.green{grid-column:span 6}
  .topnav-btn{font-size:12px;min-height:42px;padding:5px 4px}
+ .reset-save-btn{border-color:#c66b55;color:#ffd2c5;background:#44231f}
  .dice-role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
@@ -193,6 +207,7 @@ header{
  <button type="button" id="casinoRoulettePageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('casinoRoulette')">🎡 カジノルーレット</button>
  <button type="button" id="pusherPageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('pusher')">🪙 コインプッシャー</button>
  <button type="button" id="arcadePageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('arcade')">🕹️ ミニゲーム</button>
+ <button type="button" id="resetAllBtn" class="topnav-btn reset-save-btn" title="保存データを消して最初から">↻ 最初から</button>
 </div>
 <section class="panel loan-panel" id="loanPanel">
  <div class="loan-head">
@@ -268,7 +283,7 @@ header{
    <b style="font-size:20px;color:#ffda67">🪙 コインプッシャー</b>
    <span class="pill">1枚投入＝1コイン・落下枚数をそのまま返却</span>
   </div>
-  <p class="small">3D台の上をクリックして投入位置を選択。コインは重力で落ち、台の摩擦・コイン同士の衝突・押し板との接触で動きます。中央手前の金色ポケットに入ると、通常の落下1枚に加えてジャックポット100枚！</p>
+  <p class="small">マウスやタップで投入位置を左右に選べます。前後の位置は固定です。コインは支えを失うと重力で落下し、中央手前のジャックポットに入るとルーレットで払い出し枚数が決まります。</p>
   <div class="pusher-standalone-card">
 <section class="arcade-card">
     
@@ -278,7 +293,19 @@ header{
      <div class="pusher-3d-hud">
       <span>投入 <b id="pusherCount">0</b> 枚</span>
       <span>落下 <b id="pusherFallen">0</b> 枚</span>
-      <span class="jackpot-hud">💎 JACKPOT当選 <b>+100枚</b> ／ <b id="pusherJackpotCount">0</b>回</span>
+      <span class="jackpot-hud">💎 JACKPOTルーレット ／ <b id="pusherJackpotCount">0</b>回</span>
+     </div>
+     <div id="pusherJackpotRoulette" class="pusher-jackpot-overlay hidden" aria-live="polite">
+      <div class="pusher-jackpot-panel">
+       <div class="pusher-jackpot-title">💎 JACKPOT CHANCE</div>
+       <div class="pusher-jackpot-wheel-wrap">
+        <div class="pusher-jackpot-wheel-pointer">▼</div>
+        <div id="pusherJackpotWheel" class="pusher-jackpot-wheel"></div>
+        <div id="pusherJackpotWheelCenter" class="pusher-jackpot-wheel-center">？</div>
+       </div>
+       <strong id="pusherJackpotStatus" class="pusher-jackpot-status">ルーレット抽選中…</strong>
+       <small class="pusher-jackpot-odds">10枚 40% ／ 20枚 30% ／ 30枚 18% ／ 50枚 9% ／ 100枚 3%<br>当選メダルは台の中へ払い出されます</small>
+      </div>
      </div>
     </div>
     <div class="pusher-placement-row">
@@ -288,8 +315,8 @@ header{
     <div class="row pusher-controls">
      <button id="pusherDropBtn" class="gold">⬇ 選んだ場所に1枚投入（1コイン）</button>
     </div>
-    <div class="small">① マウスを3Dの台の上で動かす　② 金色の丸印がカーソルについてくる　③ 好きな場所で「1枚投入」を押す。押し板は自動で前後に動きます。</div>
-    <div class="arcade-result" id="pusherResult">コインを投入して、押し出されるメダルを狙おう！</div>
+    <div class="small">① マウスや指を左右に動かすと投入位置が横に移動　② 上下に動かしても奥行きは変わりません　③ 好きな横位置で「1枚投入」。押し板は自動で前後に動きます。</div>
+    <div class="arcade-result" id="pusherResult">積み上がったコインタワーを崩して、押し出されるメダルを狙おう！</div>
    </section>
   </div>
  </section>
@@ -375,7 +402,7 @@ header{
    <b style="font-size:20px;color:#ffda67">🎡 カジノルーレット</b>
    <span class="pill">ヨーロピアン式・0〜36</span>
   </div>
-  <p class="small">0が1つあるヨーロピアン式ルーレットです。賭けたい場所をタップするたびに1枚BETされ、数字・赤黒・奇偶・大小・ダズン・コラムへ複数同時に賭けられます。0は緑で、0に直接賭けた場合だけ当たりです。</p>
+  <p class="small">0が1つあるヨーロピアン式ルーレットです。0〜36の37個はそれぞれ同じ確率（1/37）で抽選され、賭け方や賭け枚数で結果が変わることはありません。暗号学的乱数を使って偏りのない整数抽選を行い、ホイールも抽選結果の番号で停止します。タップ1回につき1枚BETでき、複数同時に賭けられます。</p>
   <div class="casino-roulette-layout">
    <div class="casino-wheel-panel">
     <div class="casino-pointer">▼</div>
@@ -418,7 +445,7 @@ header{
     <span>赤・黒・奇数・偶数・大小：<b>2倍</b></span>
     <span>ダズン・コラム：<b>3倍</b></span>
    </div>
-   <p class="small">例：赤を10回タップして赤に止まると20枚払い戻し。17を1回タップして17に止まると36枚払い戻し。外れた場合は賭けた枚数を失います。BETを全部取り消すと賭けた枚数が戻ります。</p>
+   <p class="small">各番号の確率は1/37（約2.70％）で同じです。赤・黒などの18数字に当たる確率は18/37（約48.65％）、ダズン・コラムは12/37（約32.43％）。配当は数字36倍、赤黒など2倍、ダズン・コラム3倍（いずれも賭けた分を含む）で、理論上の還元率は約97.30％です。例：赤を10回タップして赤に止まると20枚払い戻し。外れた場合は賭けた枚数を失います。</p>
   </section>
  </section>
 </div>
@@ -437,21 +464,27 @@ header{
 const names=["チビィ","ノマール","ノッポン","ヨコヅナ","サクラ","キング"],styles=["逃げ","先行","差し","追込","先行","差し"],body=["小柄","標準","長身","大型","標準","大型"];
 let medals=50,debt=0,balls=0,items=0,itemType="",targetHorse=null,mode="win",bets={},selected=null,seconds=30,timer=null,running=false,field=[],weather="晴れ",distance=1600,gameOver=false;
 let raceForecast={win:[],quinella:{}};
+const GAME_SAVE_KEY="minna-de-derby-save-v1";
+let saveReady=false,currentPage="race",savedPusherSnapshot=null;
 const $=id=>document.getElementById(id);const key=(a,b)=>mode==="win"?String(a):[a,b].sort((x,y)=>x-y).join("-");
-function initRace(){
+function initRace(restore=false){
  // レース受付中は前のレースの馬をコース上に残さない。
  horseGroups.forEach(g=>{g.visible=false;});
  $("centerNote").textContent="BETをしてレース開始！";
  $("centerNote").style.color="white";
- weather=["晴れ","くもり","雨"][Math.floor(Math.random()*3)];distance=Math.random()<.5?1000:1600;
+ if(!restore){
+  weather=["晴れ","くもり","雨"][Math.floor(Math.random()*3)];distance=Math.random()<.5?1000:1600;
+ }
  $("weather").textContent=({晴れ:"☀ 晴れ",くもり:"☁ くもり",雨:"☂ 雨"})[weather];$("distance").textContent=distance+"m";
  const moods=["絶好調","好調","普通","やや不調","不調"];
  const moodFactors={"絶好調":1.06,"好調":1.03,"普通":1,"やや不調":.97,"不調":.94};
- field=names.map((n,i)=>{
-  const mood=moods[Math.floor(Math.random()*moods.length)];
-  return {name:n,style:styles[i],body:body[i],mood,moodFactor:moodFactors[mood],ability:.82+Math.random()*.36,stamina:.8+Math.random()*.4,corner:.8+Math.random()*.4,form:.9+Math.random()*.2,progress:0,phase:Math.random()*6.28};
- });
- raceForecast=calculateRaceForecast();
+ if(!restore || !Array.isArray(field) || field.length!==6){
+  field=names.map((n,i)=>{
+   const mood=moods[Math.floor(Math.random()*moods.length)];
+   return {name:n,style:styles[i],body:body[i],mood,moodFactor:moodFactors[mood],ability:.82+Math.random()*.36,stamina:.8+Math.random()*.4,corner:.8+Math.random()*.4,form:.9+Math.random()*.2,progress:0,phase:Math.random()*6.28};
+  });
+  raceForecast=calculateRaceForecast();
+ }
  const chances=winProbabilities();
  const markOrder=chances.map((value,index)=>index).sort((a,b)=>chances[b]-chances[a]);
  const markLabels=["◎","○","▲","△","・","・"],horseMarks=Array(6);
@@ -463,7 +496,11 @@ function initRace(){
   const moodEffect=moodPercent>0?`+${moodPercent}%`:moodPercent<0?`${moodPercent}%`:"±0%";
   return `<div><b style="font-size:15px;color:#ffdf76">${i+1}番 ${h.name}</b><br>${h.body}・${h.style}<br>調子：<b style="color:${moodColors[h.mood]}">${moodLabels[h.mood]}</b> <span class="small">速度 ${moodEffect}</span><br>推定1着確率：<b>${(chances[i]*100).toFixed(1)}%</b> ／ 単勝 <b>${oddsFor(i).toFixed(1)}倍</b><br>予想印：${horseMarks[i]}</div>`;
  }).join("");
- bets={};selected=null;mode="win";setMode("win");seconds=30;renderBets();startTimer();
+ if(!restore){bets={};selected=null;mode="win";seconds=30;}
+ mode=mode==="quinella"?"quinella":"win";
+ $("winTab").classList.toggle("selected",mode==="win");$("quinellaTab").classList.toggle("selected",mode==="quinella");
+ seconds=Math.max(1,Math.min(30,Number(seconds)||30));$("timer").textContent=String(seconds);
+ renderBets();startTimer();
 }
 // レース本番と同じ脚質・距離・天候・コーナー条件で、走りのブレを含む展開を多数回試算する。
 function normalRandom(){
@@ -549,6 +586,7 @@ function updateWallet(){
   ? "ゲームオーバーになりました。"
   : `現在の借金：${debt}枚 ／ 次の判定：借金${next}枚に到達したとき（50％）`;
  $("loanMessage").textContent=riskText;
+ if(saveReady)saveGameData();
 }
 function creditMedals(amount){
  if(amount<=0)return 0;
@@ -615,6 +653,7 @@ function borrowMedals(amount,source){
 
 
 function showGamePage(page){
+ currentPage=page;
  const isRace=page==="race",isSlot=page==="slot",isPusher=page==="pusher",isDice=page==="dice",isCasinoRoulette=page==="casinoRoulette",isArcade=page==="arcade";
  const pages={race:"racePage",slot:"slotPage",pusher:"pusherPage",dice:"dicePage",casinoRoulette:"casinoRoulettePage",arcade:"arcadePage"};
  const tabs={race:"racePageTab",slot:"slotPageTab",pusher:"pusherPageTab",dice:"dicePageTab",casinoRoulette:"casinoRoulettePageTab",arcade:"arcadePageTab"};
@@ -627,6 +666,7 @@ function showGamePage(page){
  if(isSlot)updateSlotControls();
  if(isRace&&typeof horseRenderer!=="undefined"&&horseRenderer)makeHorse3D();
  if(isPusher)requestAnimationFrame(initPusher3D);
+ if(saveReady)saveGameData();
 }
 
 
@@ -666,7 +706,7 @@ function spinSlot(){
    slotIndexes[i]=(slotIndexes[i]+1)%slotSymbols.length;
    $("slotReel"+(i+1)).textContent=slotSymbols[slotIndexes[i]];
   }
- },115);
+ },230);
 }
 function stopSlotReel(index){
  if(gameOver||!slotSpinning||slotStopped[index])return;
@@ -702,7 +742,11 @@ let pusherRenderer=null,pusherScene=null,pusherCamera=null,pusherPlate=null,push
 let pusherCoinGeometry=null,pusherCoinMaterial=null,pusherCoinFaceMaterial=null,pusherFaceTexture=null;
 let pusherThreeReady=false,pusherLoopActive=false,pusherDeckInitialized=false,pusherBusy=false,pusherStroke=null;
 let pusherFallen=0,pusherJackpotCount=0,pusherTrayCoins=[],pusherLastWidth=0,pusherPhysicsLast=0,pusherLastFrontEdge=-1.9;
-let pusherSelectedX=0,pusherSelectedZ=1.65,pusherPlacementMarker=null,pusherPlacementEventsBound=false;
+const PUSHER_DROP_Z=1.65;
+const PUSHER_JACKPOT_OPTIONS=[{amount:10,weight:40},{amount:20,weight:30},{amount:30,weight:18},{amount:50,weight:9},{amount:100,weight:3}];
+let pusherSelectedX=0,pusherSelectedZ=PUSHER_DROP_Z,pusherPlacementMarker=null,pusherPlacementEventsBound=false;
+let pusherRewardRemaining=0,pusherRewardSpawnTimer=0,pusherRewardSpawnIndex=0;
+let pusherJackpotQueue=[],pusherJackpotSpinning=false,pusherJackpotCurrent=null;
 function makePusherFaceTexture(){
  const c=document.createElement("canvas");c.width=128;c.height=128;
  const x=c.getContext("2d");
@@ -761,15 +805,14 @@ function createPusherBrickWall(){
 
 function updatePusherPlaceLabel(){
  const xText=pusherSelectedX<-1.15?"左":pusherSelectedX>1.15?"右":"中央";
- const zText=pusherSelectedZ<.65?"奥":pusherSelectedZ>2.65?"手前":"中央";
  const label=$("pusherPlaceLabel");
- if(label)label.textContent=`投入位置：${xText}・${zText}`;
+ if(label)label.textContent=`投入位置：${xText}（横位置のみ）`;
 }
-function setPusherPlacement(x,z){
+function setPusherPlacement(x){
  pusherSelectedX=Math.max(-3.65,Math.min(3.65,x));
- pusherSelectedZ=Math.max(-.45,Math.min(3.72,z));
+ pusherSelectedZ=PUSHER_DROP_Z;
  if(pusherPlacementMarker){
-  pusherPlacementMarker.position.set(pusherSelectedX,.235,pusherSelectedZ);
+  pusherPlacementMarker.position.set(pusherSelectedX,.235,PUSHER_DROP_Z);
   pusherPlacementMarker.visible=true;
  }
  updatePusherPlaceLabel();
@@ -784,17 +827,16 @@ function choosePusherPlacement(event){
  );
  const raycaster=new THREE.Raycaster();
  raycaster.setFromCamera(pointer,pusherCamera);
- // カーソルから台の表面へ光線を伸ばし、交点にマーカーを置く。
- const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.19);
+ // 固定した奥行きの垂直面に交差させ、横方向(X)だけを採用する。
+ const fixedDepthPlane=new THREE.Plane(new THREE.Vector3(0,0,1),-PUSHER_DROP_Z);
  const hit=new THREE.Vector3();
- if(!raycaster.ray.intersectPlane(plane,hit))return;
- if(hit.x < -3.75 || hit.x > 3.75 || hit.z < -.55 || hit.z > 3.78)return;
- setPusherPlacement(hit.x,hit.z);
- $("pusherResult").textContent="金色のマーカーがカーソルに追従中。好きな場所で「1枚投入」を押してね。";
+ if(!raycaster.ray.intersectPlane(fixedDepthPlane,hit))return;
+ setPusherPlacement(hit.x);
+ $("pusherResult").textContent="投入位置は左右だけ変更できます。前後位置は固定されています。";
 }
 function resetPusherPlacement(){
- setPusherPlacement(0,1.65);
- $("pusherResult").textContent="投入位置を中央に戻しました。台をクリックして好きな場所に変更できます。";
+ setPusherPlacement(0);
+ $("pusherResult").textContent="投入位置を中央に戻しました。左右に動かして選べます。";
 }
 
 function initPusher3D(){
@@ -859,7 +901,7 @@ function initPusher3D(){
   );
   jackpotRing.userData.isJackpotRing=true;
   jackpotRing.rotation.x=Math.PI/2;jackpotRing.position.set(0,.205,4.08);pusherScene.add(jackpotRing);
-  const jackpotSignMat=new THREE.MeshStandardMaterial({map:pusherTextTexture("JACKPOT","100 COINS"),roughness:.38,emissive:0x4b2705,emissiveIntensity:.45});
+  const jackpotSignMat=new THREE.MeshStandardMaterial({map:pusherTextTexture("JACKPOT","ROULETTE PRIZE"),roughness:.38,emissive:0x4b2705,emissiveIntensity:.45});
   const jackpotSign=new THREE.Mesh(new THREE.PlaneGeometry(2.35,.55),jackpotSignMat);
   jackpotSign.position.set(0,.68,4.34);pusherScene.add(jackpotSign);
   // Front collection tray with bright gold lip.
@@ -888,7 +930,7 @@ function initPusher3D(){
    new THREE.MeshBasicMaterial({color:0xffdf67,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false})
   );
   pusherPlacementMarker.rotation.x=-Math.PI/2;
-  pusherPlacementMarker.position.set(pusherSelectedX,.235,pusherSelectedZ);
+  pusherPlacementMarker.position.set(pusherSelectedX,.235,PUSHER_DROP_Z);
   pusherPlacementMarker.renderOrder=10;
   pusherScene.add(pusherPlacementMarker);
   // Side decorations and warm bulbs.
@@ -909,10 +951,10 @@ function initPusher3D(){
   canvas.addEventListener("pointerdown",choosePusherPlacement);
   pusherPlacementEventsBound=true;
  }
- if(pusherPlacementMarker)pusherPlacementMarker.position.set(pusherSelectedX,.235,pusherSelectedZ);
+ if(pusherPlacementMarker)pusherPlacementMarker.position.set(pusherSelectedX,.235,PUSHER_DROP_Z);
  updatePusherPlaceLabel();
  if(!pusherLoopActive){pusherLoopActive=true;requestAnimationFrame(renderPusher3D);}
- if(!pusherDeckInitialized){resetPusherDeck();pusherDeckInitialized=true;}
+ if(!pusherDeckInitialized){if(!restorePusherDeck(savedPusherSnapshot))resetPusherDeck();pusherDeckInitialized=true;savedPusherSnapshot=null;if(saveReady)saveGameData();}
  if(!gameOver&&!pusherBusy)$("pusherDropBtn").disabled=false;
 }
 
@@ -924,11 +966,53 @@ window.addEventListener("resize",()=>{
   if(w>10&&h>10){pusherCamera.aspect=w/h;pusherCamera.updateProjectionMatrix();pusherRenderer.setSize(w,h,false);}
  }
 });
+function restorePusherDeck(snapshot){
+ if(!snapshot||!Array.isArray(snapshot.coins)||!pusherThreeReady||!pusherScene)return false;
+ pusherCoins.forEach(c=>pusherScene.remove(c.group));
+ pusherTrayCoins.forEach(c=>pusherScene.remove(c));
+ pusherCoins=[];pusherTrayCoins=[];
+ snapshot.coins.forEach(item=>{
+  if(!item||![item.x,item.y,item.z].every(Number.isFinite))return;
+  const coin=createPusherCoin(item.x,item.z,item.y,Number(item.rotation)||0,!!item.isPlayerCoin);
+  coin.falling=!!item.falling;coin.vy=Number(item.vy)||0;coin.vx=Number(item.vx)||0;coin.vz=Number(item.vz)||0;
+  coin.fallAge=Number(item.fallAge)||0;coin.stored=!!item.stored;coin.grounded=!!item.grounded;
+  coin.jackpot=!!item.jackpot;coin.jackpotPaid=!!item.jackpotPaid;coin.spin=Number(item.spin)||0;coin.tilt=Number(item.tilt)||0;
+  coin.group.rotation.x=Number(item.rotX)||0;coin.group.rotation.y=Number(item.rotY)||0;coin.group.rotation.z=Number(item.rotZ)||0;
+ });
+ pusherFallen=Math.max(0,Number(snapshot.fallen)||0);
+ pusherJackpotCount=Math.max(0,Number(snapshot.jackpotCount)||0);
+ pusherDrops=Math.max(0,Number(snapshot.drops)||0);
+ pusherSelectedX=Math.max(-3.65,Math.min(3.65,Number(snapshot.selectedX)||0));
+ pusherRewardRemaining=Math.max(0,Number(snapshot.rewardRemaining)||0);
+ pusherRewardSpawnTimer=0;pusherRewardSpawnIndex=0;
+ pusherJackpotQueue=Array.isArray(snapshot.jackpotQueue)?snapshot.jackpotQueue.filter(x=>x&&[10,20,30,50,100].includes(Number(x.amount))).map(x=>({amount:Number(x.amount),weight:Number(x.weight)||1})):[];
+ if(snapshot.jackpotCurrent&&[10,20,30,50,100].includes(Number(snapshot.jackpotCurrent.amount)))pusherJackpotQueue.unshift({amount:Number(snapshot.jackpotCurrent.amount),weight:Number(snapshot.jackpotCurrent.weight)||1});
+ pusherJackpotCurrent=null;pusherJackpotSpinning=false;pusherBusy=false;
+ if(pusherPlate&&Number.isFinite(snapshot.plateZ))pusherPlate.position.z=Math.max(-2.8,Math.min(.2,snapshot.plateZ));
+ const trayCount=Math.max(0,Math.min(36,Number(snapshot.trayCount)||0));
+ for(let i=0;i<trayCount;i++)pusherTrayCoins.push(createPusherCoinForTray(i));
+ $("pusherFallen").textContent=String(pusherFallen);$("pusherJackpotCount").textContent=String(pusherJackpotCount);$("pusherCount").textContent=String(pusherDrops);
+ setPusherPlacement(pusherSelectedX);
+ if(pusherJackpotQueue.length)setTimeout(spinNextPusherJackpot,600);
+ return true;
+}
+function capturePusherSave(){
+ if(!pusherThreeReady||!pusherDeckInitialized||!pusherScene)return savedPusherSnapshot;
+ return {
+  coins:pusherCoins.map(c=>({x:c.group.position.x,y:c.group.position.y,z:c.group.position.z,rotation:c.group.rotation.y,rotX:c.group.rotation.x,rotY:c.group.rotation.y,rotZ:c.group.rotation.z,falling:c.falling,vy:c.vy,vx:c.vx,vz:c.vz,fallAge:c.fallAge,stored:c.stored,grounded:c.grounded,jackpot:c.jackpot,jackpotPaid:c.jackpotPaid,isPlayerCoin:c.isPlayerCoin,spin:c.spin,tilt:c.tilt})),
+  trayCount:pusherTrayCoins.length,fallen:pusherFallen,jackpotCount:pusherJackpotCount,drops:pusherDrops,selectedX:pusherSelectedX,
+  rewardRemaining:pusherRewardRemaining,jackpotQueue:pusherJackpotQueue.map(x=>({amount:x.amount,weight:x.weight})),
+  jackpotCurrent:pusherJackpotCurrent?{amount:pusherJackpotCurrent.amount,weight:pusherJackpotCurrent.weight}:null,
+  plateZ:pusherPlate?pusherPlate.position.z:-2.45
+ };
+}
+
 function resetPusherDeck(){
  if(!pusherThreeReady)return;
  pusherCoins.forEach(c=>pusherScene.remove(c.group));
  pusherTrayCoins.forEach(c=>pusherScene.remove(c));
  pusherCoins=[];pusherTrayCoins=[];
+ pusherRewardRemaining=0;pusherRewardSpawnTimer=0;pusherRewardSpawnIndex=0;pusherJackpotQueue=[];pusherJackpotSpinning=false;pusherJackpotCurrent=null;
  pusherFallen=0;pusherJackpotCount=0;
  $("pusherFallen").textContent="0";
  $("pusherJackpotCount").textContent="0";
@@ -940,9 +1024,20 @@ function resetPusherDeck(){
    createPusherCoin(x,z,.19,Math.random()*.04);
   }
  }
- // 数枚だけ高さを変えて積み、初期配置にも自然な凹凸を付ける。
- [[-1.92,1.45],[1.55,2.40],[2.45,1.52]].forEach(([x,z])=>{
-  createPusherCoin(x,z,.285,Math.random()*.05);
+ // 縦に重ねたタワー。必ず床上の土台コインから積み、各段が実際に支え合う。
+ // 押し板が土台を動かすと上段は支えを失い、重力で崩れる。
+ const towers=[
+  {x:-3.05,z:-1.62,height:5},
+  {x:-1.62,z:-1.62,height:4},
+  {x:-.05,z:-1.62,height:6},
+  {x:1.55,z:-1.62,height:5},
+  {x:3.05,z:-1.62,height:4}
+ ];
+ towers.forEach((tower,ti)=>{
+  for(let level=0;level<tower.height;level++){
+   const coin=createPusherCoin(tower.x+(level%2?0.018:-0.018),tower.z,.19+level*.095,ti*.08+level*.025);
+   coin.grounded=true;
+  }
  });
  if(pusherPlate)pusherPlate.position.z=-2.45;
  pusherStroke=null;pusherPhysicsLast=0;pusherLastFrontEdge=-1.90;
@@ -995,11 +1090,86 @@ function resolvePusherCoinCollisions(){
   }
  }
 }
+function pusherRandomUnit(){
+ if(window.crypto&&typeof window.crypto.getRandomValues==="function"){
+  const v=new Uint32Array(1);window.crypto.getRandomValues(v);return v[0]/4294967296;
+ }
+ return Math.random();
+}
+function choosePusherJackpotPrize(){
+ const roll=pusherRandomUnit()*PUSHER_JACKPOT_OPTIONS.reduce((sum,o)=>sum+o.weight,0);
+ let cumulative=0;
+ for(const option of PUSHER_JACKPOT_OPTIONS){
+  cumulative+=option.weight;
+  if(roll<cumulative)return option;
+ }
+ return PUSHER_JACKPOT_OPTIONS[PUSHER_JACKPOT_OPTIONS.length-1];
+}
+function triggerPusherJackpotRoulette(){
+ const prize=choosePusherJackpotPrize();
+ pusherJackpotQueue.push(prize);
+ if(!pusherJackpotSpinning)spinNextPusherJackpot();
+}
+function spinNextPusherJackpot(){
+ if(!pusherJackpotQueue.length){
+  pusherJackpotSpinning=false;
+  return;
+ }
+ pusherJackpotSpinning=true;
+ const prize=pusherJackpotQueue.shift();
+ pusherJackpotCurrent=prize;
+ const totalWeight=PUSHER_JACKPOT_OPTIONS.reduce((sum,o)=>sum+o.weight,0);
+ let before=0;
+ for(const o of PUSHER_JACKPOT_OPTIONS){
+  if(o===prize)break;
+  before+=o.weight;
+ }
+ const centerAngle=(before+prize.weight/2)/totalWeight*360;
+ const wheel=$("pusherJackpotWheel"),overlay=$("pusherJackpotRoulette");
+ const center=$("pusherJackpotWheelCenter"),status=$("pusherJackpotStatus");
+ overlay.classList.remove("hidden");
+ status.textContent="ルーレット抽選中…";
+ center.textContent="？";
+ wheel.style.transition="none";
+ wheel.style.transform="rotate(0deg)";
+ void wheel.offsetWidth;
+ requestAnimationFrame(()=>{
+  wheel.style.transition="transform 3.2s cubic-bezier(.08,.72,.12,1)";
+  wheel.style.transform=`rotate(${360*6+360-centerAngle}deg)`;
+ });
+ setTimeout(()=>{
+  center.textContent=String(prize.amount);
+  status.textContent=`🎉 ${prize.amount}枚！台の中へ払い出し！`;
+  // 獲得分は財布へ直入れせず、プッシャー内に実物コインとして投入する。
+  pusherRewardRemaining+=prize.amount;
+  pusherRewardSpawnTimer=0;
+  pusherJackpotCurrent=null;
+  if(saveReady)saveGameData();
+  setTimeout(()=>{
+   overlay.classList.add("hidden");
+   pusherJackpotSpinning=false;
+   spinNextPusherJackpot();
+  },1500);
+ },3350);
+}
+function spawnPusherRewardCoin(){
+ const i=pusherRewardSpawnIndex++;
+ const lane=i%7;
+ const row=Math.floor(i/7)%3;
+ const x=-2.85+lane*.95+(pusherRandomUnit()-.5)*.16;
+ const z=-1.15+row*.58+(pusherRandomUnit()-.5)*.16;
+ const coin=createPusherCoin(x,z,2.35+(pusherRandomUnit()*.25),(pusherRandomUnit()-.5)*.16,false);
+ coin.vx=(pusherRandomUnit()-.5)*.08;
+ coin.vz=.08+pusherRandomUnit()*.12;
+ pusherRewardRemaining--;
+}
+
 function stepPusherPhysics(now){
  const dt=pusherPhysicsLast?Math.min(.033,Math.max(.001,(now-pusherPhysicsLast)/1000)):.016;
  pusherPhysicsLast=now;
  if(!pusherPlate)return;
- // 押し板は一定周期で前進・後退。コインは押し板が触れたときだけ押される。
+ if(pusherRewardRemaining>0){pusherRewardSpawnTimer+=dt;if(pusherRewardSpawnTimer>=.105){pusherRewardSpawnTimer=0;spawnPusherRewardCoin();}}
+ // 押し板は一定周期で前進・後退。コインは押し板が触れたときだけ押され、タワーは土台が動いて支えを失うと崩れる。
  if(!pusherStroke)pusherStroke={start:now,duration:3000};
  const phase=((now-pusherStroke.start)%pusherStroke.duration)/pusherStroke.duration;
  let eased;
@@ -1014,25 +1184,41 @@ function stepPusherPhysics(now){
  for(const c of pusherCoins){
   if(c.falling)continue;
   const p=c.group.position;
+  // 地面より上にあるコインは、真下に支えがなくなったら落下を始める。
+  if(c.grounded&&p.y>.215){
+   const supported=pusherCoins.some(support=>{
+    if(support===c||support.falling||!support.grounded)return false;
+    const below=support.group.position;
+    const top=below.y+.095;
+    return top<=p.y+.025 && Math.abs(p.y-top)<.052 && Math.hypot(p.x-below.x,p.z-below.z)<.53;
+   });
+   if(!supported){c.grounded=false;c.vy=0;}
+  }
   if(!c.grounded){
+   const previousY=p.y;
    c.vy-=9.8*dt;
-   p.y+=c.vy*dt;
+   const nextY=previousY+c.vy*dt;
+   // 落下先は「今いる高さより下」にある床・コインだけ。上段のコインに吸い上げられない。
    let landing=.19;
    for(const support of pusherCoins){
     if(support===c||support.falling||!support.grounded)continue;
-    const dx=p.x-support.group.position.x,dz=p.z-support.group.position.z;
-    if(Math.hypot(dx,dz)<.52){
-     landing=Math.max(landing,support.group.position.y+.095);
+    const below=support.group.position;
+    const top=below.y+.095;
+    const dx=p.x-below.x,dz=p.z-below.z;
+    if(top<=previousY+.025 && top>landing && Math.hypot(dx,dz)<.53){
+     landing=top;
     }
    }
-   if(p.y<=landing){
+   if(nextY<=landing&&c.vy<0){
     p.y=landing;
-    if(c.vy<-.55){
-     c.vy=-c.vy*.16;
+    if(c.vy< -1.8){
+     c.vy=-c.vy*.10;
     }else{
      c.vy=0;c.grounded=true;
      if(c.isPlayerCoin){pusherBusy=false;if(!gameOver)$("pusherDropBtn").disabled=false;}
     }
+   }else{
+    p.y=nextY;
    }
   }
   if(c.grounded){
@@ -1046,7 +1232,7 @@ function stepPusherPhysics(now){
    // The front edge is open. The center opening is the special jackpot chute.
    if(p.z>4.02){
     c.falling=true;c.grounded=false;c.vy=-.15;c.fallAge=0;
-    c.jackpot=Math.abs(p.x)<.22;
+    c.jackpot=Math.abs(p.x)<.42;
    }
    c.group.rotation.y+=c.spin*dt;c.spin*=Math.exp(-3*dt);
   }
@@ -1068,8 +1254,8 @@ function stepPusherPhysics(now){
    if(c.jackpot&&!c.jackpotPaid){
     c.jackpotPaid=true;pusherJackpotCount++;flashPusherJackpot();
     $("pusherJackpotCount").textContent=String(pusherJackpotCount);
-    const paid=creditMedals(101); // 通常の落下1枚 + JACKPOT 100枚
-    message=`💎 JACKPOT!! 100枚＋落下分1枚！${paid>0?` 借金を${paid}枚返済！`:""}`;
+    triggerPusherJackpotRoulette();
+    message="💎 JACKPOT！ルーレットで払い出し枚数を抽選中…";
    }else{
     const repaid=creditMedals(1);
     if(repaid>0)message+=`（借金を${repaid}枚返済）`;
@@ -1118,9 +1304,10 @@ function dropPusherCoin(){
  pusherDrops++;
  $("pusherCount").textContent=String(pusherDrops);
  $("pusherDropBtn").disabled=true;
- const coin=createPusherCoin(pusherSelectedX,pusherSelectedZ,1.65,(Math.random()-.5)*.12,true);
+ const coin=createPusherCoin(pusherSelectedX,PUSHER_DROP_Z,1.65,(Math.random()-.5)*.12,true);
  coin.vx=(Math.random()-.5)*.035;
- $("pusherResult").textContent=`1コイン投入！ ${pusherSelectedX<-.9?"左":pusherSelectedX>.9?"右":"中央"}側に落下中…`;
+ $("pusherResult").textContent=`1コイン投入！ ${pusherSelectedX<-.9?"左":pusherSelectedX>.9?"右":"中央"}側（奥行き固定）に落下中…`;
+ if(saveReady)saveGameData();
 }
 function stopPusherGame(){
  pusherBusy=false;
@@ -1284,6 +1471,7 @@ function addCasinoRouletteBet(type,value){
  else casinoRouletteBets.push({key,type,value,label:rouletteBetLabel(type,value),stake:1});
  updateCasinoRouletteBets();
  $("casinoRouletteResult").textContent=`${rouletteBetLabel(type,value)} に1枚BETしました。ほかの場所にも続けて賭けられます。`;
+ if(saveReady)saveGameData();
 }
 function updateCasinoRouletteBets(){
  const countFor=(type,value)=>getRouletteBet(type,value)?.stake||0;
@@ -1334,15 +1522,32 @@ function rouletteBetWins(number,bet){
  if(bet.type==="column3")return (number-3)%3===0;
  return false;
 }
+function secureRouletteNumber(){
+ // 0〜36を完全に同確率で選ぶ。2^32を37で割り切れる範囲だけを採用し、剰余バイアスを避ける。
+ if(window.crypto&&window.crypto.getRandomValues){
+  const range=0x100000000;
+  const limit=Math.floor(range/37)*37;
+  const buf=new Uint32Array(1);
+  let value;
+  do{window.crypto.getRandomValues(buf);value=buf[0];}while(value>=limit);
+  return value%37;
+ }
+ // 非HTTPS環境などでWeb Cryptoが使えない場合のフォールバック。
+ return Math.floor(Math.random()*37);
+}
 function spinCasinoRoulette(){
  if(casinoRouletteSpinning||gameOver||!casinoRouletteBets.length)return;
  const betsThisRound=casinoRouletteBets.map(b=>({...b}));
  const totalStake=betsThisRound.reduce((sum,b)=>sum+b.stake,0);
  casinoRouletteSpinning=true;updateCasinoRouletteBets();
  $("casinoRouletteResult").textContent=`合計${totalStake}枚をBET！ ルーレット回転中…`;
- const result=Math.floor(Math.random()*37);
- const extra=2160+Math.random()*360;
- casinoWheelRotation+=extra;
+ // 抽選は賭け内容とは独立。0〜36の各数字はそれぞれ1/37。
+ const result=secureRouletteNumber();
+ const resultIndex=rouletteWheelOrder.indexOf(result);
+ const currentMod=((casinoWheelRotation%360)+360)%360;
+ const targetMod=((360-(resultIndex*360/rouletteWheelOrder.length))%360+360)%360;
+ const alignDelta=(targetMod-currentMod+360)%360;
+ casinoWheelRotation+=2160+alignDelta;
  $("casinoWheel").style.transform=`rotate(${casinoWheelRotation}deg)`;
  casinoRouletteTimeout=setTimeout(()=>{
   casinoRouletteTimeout=null;
@@ -1489,6 +1694,73 @@ $("rouletteBtn").onclick=()=>{if(!running)return;let eligible=Object.keys(bets).
 $("useItemBtn").onclick=()=>{if(!running||items<=0||targetHorse===null)return;items--;$("r"+targetHorse).style.filter="drop-shadow(0 0 9px gold)";field[targetHorse].boostUntil=performance.now()+3000;$("supportLog").textContent=`${targetHorse+1}番に${itemType}を投げた！一時加速！`;$("itemCount").textContent=`アイテム ${items}個`;if(items===0)$("useItemBtn").disabled=true}
 $("bonusBtn").onclick=()=>{if(gameOver||balls<3)return;balls-=3;$("balls").textContent=balls;$("bonusBtn").disabled=true;let r=Math.random(),rank=r<.65?"ボーナス牧場":r<.92?"スペシャル牧場":"超ウルトラ牧場";let prize=rank==="ボーナス牧場"?20:rank==="スペシャル牧場"?60:150;const repaid=creditMedals(prize);$("bonusLog").textContent=`🎊 ${rank}！ ${prize}枚獲得！${repaid>0?` 借金を${repaid}枚自動返済！`:""}（試作の仮配当）`}
 
+function captureTextState(){
+ const ids=["result","payout","raceStatus","slotResult","rouletteResult","supportLog","bonusLog","diceResult","pusherResult","casinoRouletteResult","casinoLastResult","bingoDraw","bingoResult","moleResult"];
+ const out={};ids.forEach(id=>{const el=$(id);if(el)out[id]=el.textContent;});return out;
+}
+function saveGameData(){
+ if(!saveReady)return;
+ try{
+  const bingoNodes=[...$("bingoBoard").querySelectorAll("[data-bingo]")];
+  const data={version:1,savedAt:Date.now(),medals,debt,balls,items,itemType,targetHorse,gameOver,currentPage,
+   race:{field,weather,distance,raceForecast,bets,mode,selected,seconds},
+   slot:{indexes:slotIndexes,stopped:[true,true,true],final:slotFinalSymbols},
+   roulette:{bets:casinoRouletteBets,rotation:casinoWheelRotation},
+   pusher:capturePusherSave(),
+   bingo:{numbers:bingoNodes.map(n=>Number(n.dataset.bingo)),hits:bingoNodes.filter(n=>n.classList.contains("hit")).map(n=>Number(n.dataset.bingo)),draw:$("bingoDraw").textContent},
+   dice:{faces:Array.from({length:5},(_,i)=>$("diceFace"+i)?.textContent||"⚀")},
+   mole:{score:moleScore,seconds:moleSeconds},
+   loanAmount:Number($("loanAmount").value)||50,
+   texts:captureTextState()
+  };
+  localStorage.setItem(GAME_SAVE_KEY,JSON.stringify(data));
+ }catch(error){console.warn("ゲームデータの保存に失敗しました",error);}
+}
+function loadGameData(){
+ try{
+  const raw=localStorage.getItem(GAME_SAVE_KEY);if(!raw)return false;
+  const d=JSON.parse(raw);if(!d||d.version!==1)return false;
+  const finite=(v,def=0)=>Number.isFinite(Number(v))?Number(v):def;
+  medals=Math.max(0,finite(d.medals,50));debt=Math.max(0,finite(d.debt,0));balls=Math.max(0,finite(d.balls,0));items=Math.max(0,finite(d.items,0));
+  itemType=typeof d.itemType==="string"?d.itemType:"";targetHorse=Number.isInteger(d.targetHorse)?d.targetHorse:null;gameOver=!!d.gameOver;
+  const r=d.race||{};
+  if(Array.isArray(r.field)&&r.field.length===6)field=r.field;
+  if(["晴れ","くもり","雨"].includes(r.weather))weather=r.weather;
+  if([1000,1600].includes(Number(r.distance)))distance=Number(r.distance);
+  if(r.raceForecast&&Array.isArray(r.raceForecast.win)&&r.raceForecast.win.length===6)raceForecast=r.raceForecast;
+  if(r.bets&&typeof r.bets==="object")bets=Object.fromEntries(Object.entries(r.bets).filter(([k,v])=>/^(?:[0-5]|[0-5]-[0-5])$/.test(k)&&Number.isFinite(Number(v))&&Number(v)>0).map(([k,v])=>[k,Math.min(99,Math.floor(Number(v)))]));
+  mode=r.mode==="quinella"?"quinella":"win";selected=typeof r.selected==="string"?r.selected:null;seconds=Math.max(1,Math.min(30,finite(r.seconds,30)));running=false;
+  currentPage=["race","slot","pusher","dice","casinoRoulette","arcade"].includes(d.currentPage)?d.currentPage:"race";
+  const sl=d.slot||{};slotIndexes=Array.isArray(sl.indexes)&&sl.indexes.length===3?sl.indexes.map(v=>Math.max(0,Math.min(slotSymbols.length-1,Math.floor(finite(v,0))))):[0,1,2];
+  slotStopped=[true,true,true];slotSpinning=false;slotFinalSymbols=Array.isArray(sl.final)&&sl.final.length===3?sl.final.slice(0,3):slotIndexes.map(i=>slotSymbols[i]);
+  const ro=d.roulette||{};casinoRouletteBets=Array.isArray(ro.bets)?ro.bets.filter(b=>b&&typeof b.key==="string"&&typeof b.type==="string"&&Number.isFinite(Number(b.stake))&&Number(b.stake)>0).map(b=>({...b,stake:Math.max(1,Math.floor(Number(b.stake)))})):[];
+  casinoRouletteSpinning=false;casinoRouletteTimeout=null;casinoWheelRotation=finite(ro.rotation,0);
+  savedPusherSnapshot=d.pusher&&Array.isArray(d.pusher.coins)?d.pusher:null;
+  if(d.bingo&&Array.isArray(d.bingo.numbers)&&d.bingo.numbers.length===5){
+   const nums=d.bingo.numbers.map(n=>Math.max(1,Math.min(30,Math.floor(finite(n,1)))));
+   const hits=Array.isArray(d.bingo.hits)?d.bingo.hits:[];
+   $("bingoBoard").innerHTML=nums.map(n=>`<span class="bingo-num ${hits.includes(n)?"hit":""}" data-bingo="${n}">${n}</span>`).join("");
+   if(typeof d.bingo.draw==="string")$("bingoDraw").textContent=d.bingo.draw;
+  }
+  const dice=d.dice||{};if(Array.isArray(dice.faces))dice.faces.slice(0,5).forEach((v,i)=>{if($("diceFace"+i))$("diceFace"+i).textContent=String(v);});
+  const mole=d.mole||{};moleScore=Math.max(0,finite(mole.score,0));moleSeconds=Math.max(0,Math.min(12,finite(mole.seconds,12)));moleActive=false;
+  $("loanAmount").value=String(d.loanAmount||50);
+  if(d.texts&&typeof d.texts==="object")Object.entries(d.texts).forEach(([id,value])=>{const el=$(id);if(el&&typeof value==="string")el.textContent=value;});
+  $("balls").textContent=String(balls);$("itemCount").textContent=`アイテム ${items}個`;$("moleScore").textContent=String(moleScore);$("moleTime").textContent=String(moleSeconds);
+  $("bonusBtn").disabled=balls<3||gameOver;$("useItemBtn").disabled=items<=0||targetHorse===null||gameOver;
+  for(let i=0;i<3;i++)$("slotReel"+(i+1)).textContent=slotSymbols[slotIndexes[i]];
+  updateCasinoRouletteBets();updateWallet();return true;
+ }catch(error){console.warn("保存データを読み込めませんでした",error);return false;}
+}
+function resetAllGameData(){
+ if(!window.confirm("保存したメダル・借金・BET・ゲームの状態をすべて消して、最初から始めますか？"))return;
+ try{localStorage.removeItem(GAME_SAVE_KEY);}catch(error){console.warn("保存データの削除に失敗しました",error);}
+ window.location.reload();
+}
+window.addEventListener("pagehide",saveGameData);
+window.addEventListener("beforeunload",saveGameData);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveGameData();});
+
 $("borrowBtn").onclick=()=>{
  if(gameOver)return;
  const amount=Number($("loanAmount").value);
@@ -1504,7 +1776,8 @@ $("borrowBtn").onclick=()=>{
 
 $("oneBtn").onclick=()=>addBet(1);
 $("slotSpinBtn").onclick=spinSlot;
-$("restartGameBtn").onclick=()=>window.location.reload();
+$("restartGameBtn").onclick=resetAllGameData;
+$("resetAllBtn").onclick=resetAllGameData;
 $("racePageTab").onclick=()=>showGamePage("race");$("slotPageTab").onclick=()=>showGamePage("slot");
 $("arcadePageTab").onclick=()=>showGamePage("arcade");
 $("dicePageTab").onclick=()=>showGamePage("dice");
@@ -1518,9 +1791,13 @@ $("casinoRouletteSpinBtn").onclick=spinCasinoRoulette;
 $("moleGrid").innerHTML=Array.from({length:9},(_,i)=>`<button type="button" class="mole-hole" data-hole="${i}"></button>`).join("");
 $("moleGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>hitMole(Number(b.dataset.hole)));
 setupBingo();setupCasinoRoulette();
+const hadSavedGame=loadGameData();
 
 $("winTab").onclick=()=>{if(!running)setMode("win")};$("quinellaTab").onclick=()=>{if(!running)setMode("quinella")};$("tenBtn").onclick=()=>addBet(10);$("clearBtn").onclick=()=>{if(!gameOver&&selected){creditMedals(bets[selected]||0);delete bets[selected];renderBets()}};$("startBtn").onclick=startRace;
-updateWallet();initRace();updateSlotControls();showGamePage("race");
+updateWallet();initRace(hadSavedGame&&field.length===6);updateSlotControls();
+if(gameOver)triggerGameOver(Math.max(100,Math.ceil(debt/100)*100));
+showGamePage(hadSavedGame?currentPage:"race");
+saveReady=true;saveGameData();setInterval(saveGameData,1500);
 if(window.THREE){makeHorse3D();animateHorse3D();}
 </script>
 
