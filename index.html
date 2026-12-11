@@ -191,6 +191,21 @@ header{
  .dice-role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+
+/* オンラインランキング */
+.leaderboard-card{background:linear-gradient(145deg,#202f26,#142019);border:1px solid #9a7938;border-radius:14px;padding:16px}
+.leaderboard-register{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.leaderboard-register input{flex:1;min-width:180px;background:#f5f0dc;color:#1d261f;border:1px solid #a98a4b;border-radius:8px;padding:11px;font:inherit}
+.leaderboard-status{min-height:24px;color:#d9d0ae;font-size:13px;margin:7px 0}
+.leaderboard-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:7px}
+.leaderboard-list li{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:9px;background:#263b2e;border:1px solid #4e654f}
+.leaderboard-list li.me{background:#59451d;border-color:#f0c64f;box-shadow:0 0 0 1px #f0c64f55}
+.leaderboard-rank{font-weight:900;color:#ffda67;text-align:center}
+.leaderboard-name{font-weight:800;overflow-wrap:anywhere}
+.leaderboard-score{font-weight:900;color:#ffdf76;white-space:nowrap}
+.leaderboard-note{font-size:12px;color:#bdcabb;line-height:1.65}
+@media(max-width:580px){.leaderboard-register button{flex:1}.leaderboard-list li{grid-template-columns:38px 1fr auto;padding:9px 8px}}
+
 </style></head><body>
 <header>
  <h1>🏇 もっと、みんなでダービー風</h1>
@@ -207,6 +222,7 @@ header{
  <button type="button" id="casinoRoulettePageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('casinoRoulette')">🎡 カジノルーレット</button>
  <button type="button" id="pusherPageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('pusher')">🪙 コインプッシャー</button>
  <button type="button" id="arcadePageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('arcade')">🕹️ ミニゲーム</button>
+ <button type="button" id="leaderboardPageTab" class="topnav-btn" role="tab" aria-selected="false" onclick="showGamePage('leaderboard')">🏆 ランキング</button>
  <button type="button" id="resetAllBtn" class="topnav-btn reset-save-btn" title="保存データを消して最初から">↻ 最初から</button>
 </div>
 <section class="panel loan-panel" id="loanPanel">
@@ -235,7 +251,7 @@ header{
  </div>
 </section>
 <div id="racePage" class="tabpage">
-<section class="panel"><div class="bar"><b>出馬表・レース条件</b><div class="row"><span class="pill" id="weather">☀ 晴れ</span><span class="pill" id="distance">1600m</span><span class="pill">6頭立て</span><span class="pill">右回り</span></div></div><div class="horseinfo" id="horseInfo"></div><p class="small">倍率は能力・スタミナ・調子・脚質・距離・天候・コーナー適性を反映し、レース展開を3,500回試算して算出。馬連は1・2着の組み合わせになる確率で計算します。払い戻し＝BET枚数×倍率（理論払戻率は約90％）。応援アイテム使用時は表示オッズより有利になる場合があります。</p></section>
+<section class="panel"><div class="bar"><b>出馬表・レース条件</b><div class="row"><span class="pill" id="weather">☀ 晴れ</span><span class="pill" id="distance">1600m</span><span class="pill">6頭立て</span><span class="pill">右回り</span></div></div><div class="horseinfo" id="horseInfo"></div><p class="small">倍率は能力・スタミナ・調子・脚質・距離・天候・コーナー適性を反映し、レース展開を8,000回試算して算出。単勝は1着確率が高い馬ほど倍率が低くなり、低オッズの馬ほど1位になりやすい予想です。馬連は1・2着の組み合わせ確率で計算します。払い戻し＝BET枚数×倍率（理論払戻率は約90％）。応援アイテム使用時は表示オッズより有利になる場合があります。</p></section>
 
 
 <div class="grid">
@@ -452,6 +468,27 @@ header{
 
 
 </div>
+
+<div id="leaderboardPage" class="tabpage hidden">
+ <section class="panel leaderboard-card">
+  <div class="bar">
+   <b style="font-size:21px;color:#ffda67">🏆 みんなのメダルランキング</b>
+   <span class="pill">上位50人</span>
+  </div>
+  <p class="small">ニックネームを登録すると、現在の所持メダル枚数がオンラインランキングに反映されます。同じブラウザでは次回も登録状態が引き継がれます。</p>
+  <div class="leaderboard-register">
+   <input id="leaderboardNickname" maxlength="12" autocomplete="nickname" placeholder="ニックネーム（1〜12文字）" aria-label="ニックネーム">
+   <button type="button" id="leaderboardRegisterBtn" class="gold">ニックネームを登録</button>
+   <button type="button" id="leaderboardRefreshBtn">↻ 更新</button>
+  </div>
+  <div id="leaderboardStatus" class="leaderboard-status" aria-live="polite">オンラインランキングの接続を確認しています…</div>
+  <div class="bar"><b>現在のランキング</b><span id="leaderboardUpdated" class="small"></span></div>
+  <ol id="leaderboardList" class="leaderboard-list"><li><span class="leaderboard-name">ランキングを読み込みます…</span></li></ol>
+  <p id="leaderboardMyRank" class="result"></p>
+  <p class="leaderboard-note">表示されるのはニックネームと所持メダル枚数です。個人を特定できる名前や情報は登録しないでください。ランキングは共有データベースに保存されるため、最初にFirebaseの設定が必要です。ニックネームの重複登録は可能です。</p>
+ </section>
+</div>
+
 <div id="gameOverOverlay" class="gameover-overlay" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
  <div class="gameover-card">
   <h2 id="gameOverTitle">GAME OVER</h2>
@@ -465,6 +502,15 @@ const names=["チビィ","ノマール","ノッポン","ヨコヅナ","サクラ
 let medals=50,debt=0,balls=0,items=0,itemType="",targetHorse=null,mode="win",bets={},selected=null,seconds=30,timer=null,running=false,field=[],weather="晴れ",distance=1600,gameOver=false;
 let raceForecast={win:[],quinella:{}};
 const GAME_SAVE_KEY="minna-de-derby-save-v1";
+// Firebase Console > Project settings > Your apps で取得したWebアプリ設定をここに入力してください。
+const FIREBASE_CONFIG={
+ apiKey:"YOUR_API_KEY",
+ authDomain:"YOUR_PROJECT_ID.firebaseapp.com",
+ projectId:"YOUR_PROJECT_ID",
+ appId:"YOUR_APP_ID"
+};
+const LEADERBOARD_PROFILE_KEY="minna-de-derby-leaderboard-profile-v1";
+let leaderboardApi=null,leaderboardInitPromise=null,leaderboardSaveTimer=null,lastPublishedMedals=null;
 let saveReady=false,currentPage="race",savedPusherSnapshot=null;
 const $=id=>document.getElementById(id);const key=(a,b)=>mode==="win"?String(a):[a,b].sort((x,y)=>x-y).join("-");
 function initRace(restore=false){
@@ -494,7 +540,8 @@ function initRace(restore=false){
  $("horseInfo").innerHTML=field.map((h,i)=>{
   const moodPercent=Math.round((h.moodFactor-1)*100);
   const moodEffect=moodPercent>0?`+${moodPercent}%`:moodPercent<0?`${moodPercent}%`:"±0%";
-  return `<div><b style="font-size:15px;color:#ffdf76">${i+1}番 ${h.name}</b><br>${h.body}・${h.style}<br>調子：<b style="color:${moodColors[h.mood]}">${moodLabels[h.mood]}</b> <span class="small">速度 ${moodEffect}</span><br>推定1着確率：<b>${(chances[i]*100).toFixed(1)}%</b> ／ 単勝 <b>${oddsFor(i).toFixed(1)}倍</b><br>予想印：${horseMarks[i]}</div>`;
+  const chanceText=chances[i]<.001?"0.1%未満":`${(chances[i]*100).toFixed(1)}%`;
+  return `<div><b style="font-size:15px;color:#ffdf76">${i+1}番 ${h.name}</b><br>${h.body}・${h.style}<br>調子：<b style="color:${moodColors[h.mood]}">${moodLabels[h.mood]}</b> <span class="small">速度 ${moodEffect}</span><br>推定1着確率：<b>${chanceText}</b> ／ 単勝 <b>${oddsFor(i).toFixed(2)}倍</b><br>予想印：${horseMarks[i]}</div>`;
  }).join("");
  if(!restore){bets={};selected=null;mode="win";seconds=30;}
  mode=mode==="quinella"?"quinella":"win";
@@ -511,38 +558,44 @@ function sampleRaceFactor(){
  // 発馬や当日の走りのブレ（平均1.00、標準偏差約16％）。極端な値は制限する。
  return Math.max(.60,Math.min(1.40,1+normalRandom()*.16));
 }
+// オッズ予測と実際のレースで共通の走行補正を使う。能力・調子などが高い馬ほど速く進む。
+function racePaceMultiplier(h,p){
+ let styleFactor=1;
+ if(distance===1000&&["逃げ","先行"].includes(h.style))styleFactor=1.08;
+ if(distance===1600&&["差し","追込"].includes(h.style))styleFactor=1.08;
+ const startFactor=h.style==="逃げ"&&p<.3?1.25:h.style==="追込"&&p<.65?.78:h.style==="差し"&&p>.62?1.28:1;
+ const corner=Math.abs(Math.sin(p*Math.PI*2))<.4?h.corner:1;
+ const weatherFactor=weather==="雨"?(h.ability<1?1.04:.97):1;
+ return styleFactor*startFactor*corner*h.stamina*h.form*h.ability*(h.moodFactor||1)*weatherFactor;
+}
 function simulatedRanking(raceFactors){
  const progress=Array(6).fill(0),finishTimes=Array(6).fill(Infinity);
- // 50ms刻み相当。実際のレース進行と同じ係数でゴール時刻を推定する。
- for(let step=0;step<520;step++){
+ // 実戦と同じ50ms刻みの進行式を使って着順を試算する。
+ for(let step=0;step<600;step++){
   for(let i=0;i<6;i++){
    if(Number.isFinite(finishTimes[i]))continue;
    const h=field[i],p=progress[i];
-   let styleFactor=1;
-   if(distance===1000&&["逃げ","先行"].includes(h.style))styleFactor=1.08;
-   if(distance===1600&&["差し","追込"].includes(h.style))styleFactor=1.08;
-   const startFactor=h.style==="逃げ"&&p<.3?1.25:h.style==="追込"&&p<.65?.78:h.style==="差し"&&p>.62?1.28:1;
-   const corner=Math.abs(Math.sin(p*Math.PI*2))<.4?h.corner:1;
-   const weatherFactor=weather==="雨"?(h.ability<1?1.04:.97):1;
-   const increment=(1/380)*styleFactor*startFactor*corner*h.stamina*h.form*h.ability*h.moodFactor*weatherFactor*raceFactors[i];
+   const increment=(1/380)*racePaceMultiplier(h,p)*raceFactors[i];
    progress[i]+=increment;
    if(progress[i]>=1)finishTimes[i]=step+Math.max(0,(1-p)/increment);
   }
   if(finishTimes.every(Number.isFinite))break;
  }
- return field.map((h,i)=>({i,time:Number.isFinite(finishTimes[i])?finishTimes[i]:520+(1-progress[i])*1000}))
+ return field.map((h,i)=>({i,time:Number.isFinite(finishTimes[i])?finishTimes[i]:600+(1-progress[i])*1000}))
   .sort((a,b)=>a.time-b.time).map(x=>x.i);
 }
 function calculateRaceForecast(){
- const trials=3500,winCounts=Array(6).fill(0),pairCounts=Array.from({length:6},()=>Array(6).fill(0));
+ // 8,000回の仮想レースで1着確率と馬連確率を推定する。
+ const trials=8000,winCounts=Array(6).fill(0),pairCounts=Array.from({length:6},()=>Array(6).fill(0));
  for(let t=0;t<trials;t++){
   const ranking=simulatedRanking(field.map(()=>sampleRaceFactor()));
   winCounts[ranking[0]]++;
   const a=Math.min(ranking[0],ranking[1]),b=Math.max(ranking[0],ranking[1]);
   pairCounts[a][b]++;
  }
- // 低確率でも倍率が無限大にならないよう、少量の平滑化を加える。
- const win=winCounts.map(count=>(count+.5)/(trials+3));
+ // 全馬の1着確率が必ず100％になるよう正規化し、オッズとの逆相関を保証する。
+ const smoothed=winCounts.map(count=>count+.5),winTotal=smoothed.reduce((sum,n)=>sum+n,0);
+ const win=smoothed.map(count=>count/winTotal);
  const quinella={};
  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)quinella[`${i}-${j}`]=(pairCounts[i][j]+.5)/(trials+7.5);
  return {win,quinella};
@@ -551,9 +604,10 @@ function winProbabilities(){return raceForecast.win.length===6?raceForecast.win:
 function oddsFor(a,b=null){
  const key=b===null?null:[a,b].sort((x,y)=>x-y).join("-");
  const probability=b===null?(raceForecast.win[a]||1/6):(raceForecast.quinella[key]||1/15);
- // 払い戻し＝賭け枚数×倍率。理論払戻率を約90％とし、0.1倍単位で切り下げる。
- const raw=.90/Math.max(.0005,probability);
- return Math.max(1.1,Math.min(999,Math.floor(raw*10)/10));
+ // 1着確率が高いほど必ずオッズは低くなる。期待払戻率90％を基準に0.1倍単位で表示。
+ const raw=.90/Math.max(.000001,probability);
+ // 2桁表示にして、低確率の馬同士でもオッズ差が見えやすいようにする。
+ return Math.max(1.01,Math.min(99999,Math.round(raw*100)/100));
 }
 function oddsClass(o){return o<10?"white":o<100?"yellow":"red"}
 function cells(){let arr=[];if(mode==="win"){for(let i=0;i<6;i++)arr.push({k:String(i),a:i,b:null,label:`${i+1}番 ${field[i].name}`,odds:oddsFor(i)})}else{for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)arr.push({k:`${i}-${j}`,a:i,b:j,label:`${i+1}番－${j+1}番`,odds:oddsFor(i,j)})}return arr}
@@ -565,7 +619,7 @@ function selectBetCell(k){
 }
 function renderBets(){
  const arr=cells();
- $("betGrid").innerHTML=arr.map(c=>`<button type="button" class="betcell ${selected===c.k?'selected':''}" data-key="${c.k}" onclick="selectBetCell('${c.k}')" ${gameOver||running?'disabled':''}>${c.label}<b class="${oddsClass(c.odds)}">${c.odds.toFixed(1)}倍</b><span class="small">BET中：${bets[c.k]||0}枚</span><span class="small">${selected===c.k?'✓ 選択中':'クリックして選択'}</span></button>`).join("");
+ $("betGrid").innerHTML=arr.map(c=>`<button type="button" class="betcell ${selected===c.k?'selected':''}" data-key="${c.k}" onclick="selectBetCell('${c.k}')" ${gameOver||running?'disabled':''}>${c.label}<b class="${oddsClass(c.odds)}">${c.odds.toFixed(2)}倍</b><span class="small">BET中：${bets[c.k]||0}枚</span><span class="small">${selected===c.k?'✓ 選択中':'クリックして選択'}</span></button>`).join("");
  const c=arr.find(x=>x.k===selected);
  $("chosen").textContent=c?c.label:"未選択";
  $("cellBet").textContent=c?(bets[c.k]||0):0;
@@ -575,7 +629,7 @@ function renderBets(){
  summary();
 }
 
-function summary(){let entries=Object.entries(bets).filter(x=>x[1]>0);$("betSummary").innerHTML=entries.length?entries.map(([k,v])=>{let c=cells().find(c=>c.k===k);return `${c?.label||k}：${v}枚（${c?.odds.toFixed(1)||"?"}倍）`}).join("<br>"):"まだBETしていません。"}
+function summary(){let entries=Object.entries(bets).filter(x=>x[1]>0);$("betSummary").innerHTML=entries.length?entries.map(([k,v])=>{let c=cells().find(c=>c.k===k);return `${c?.label||k}：${v}枚（${c?.odds.toFixed(2)||"?"}倍）`}).join("<br>"):"まだBETしていません。"}
 function startTimer(){if(gameOver)return;clearInterval(timer);timer=setInterval(()=>{if(gameOver||running){clearInterval(timer);return}seconds--;$("timer").textContent=seconds;if(seconds<=0){clearInterval(timer);startRace()}},1000)}
 function addBet(n){if(gameOver||running||!selected)return;let current=bets[selected]||0;let actual=Math.min(n,99-current,medals);if(actual<=0)return;bets[selected]=current+actual;medals-=actual;updateWallet();renderBets()}
 function updateWallet(){
@@ -587,6 +641,7 @@ function updateWallet(){
   : `現在の借金：${debt}枚 ／ 次の判定：借金${next}枚に到達したとき（50％）`;
  $("loanMessage").textContent=riskText;
  if(saveReady)saveGameData();
+ scheduleLeaderboardUpdate();
 }
 function creditMedals(amount){
  if(amount<=0)return 0;
@@ -654,9 +709,9 @@ function borrowMedals(amount,source){
 
 function showGamePage(page){
  currentPage=page;
- const isRace=page==="race",isSlot=page==="slot",isPusher=page==="pusher",isDice=page==="dice",isCasinoRoulette=page==="casinoRoulette",isArcade=page==="arcade";
- const pages={race:"racePage",slot:"slotPage",pusher:"pusherPage",dice:"dicePage",casinoRoulette:"casinoRoulettePage",arcade:"arcadePage"};
- const tabs={race:"racePageTab",slot:"slotPageTab",pusher:"pusherPageTab",dice:"dicePageTab",casinoRoulette:"casinoRoulettePageTab",arcade:"arcadePageTab"};
+ const isRace=page==="race",isSlot=page==="slot",isPusher=page==="pusher",isDice=page==="dice",isCasinoRoulette=page==="casinoRoulette",isArcade=page==="arcade",isLeaderboard=page==="leaderboard";
+ const pages={race:"racePage",slot:"slotPage",pusher:"pusherPage",dice:"dicePage",casinoRoulette:"casinoRoulettePage",arcade:"arcadePage",leaderboard:"leaderboardPage"};
+ const tabs={race:"racePageTab",slot:"slotPageTab",pusher:"pusherPageTab",dice:"dicePageTab",casinoRoulette:"casinoRoulettePageTab",arcade:"arcadePageTab",leaderboard:"leaderboardPageTab"};
  Object.entries(pages).forEach(([key,id])=>{
   const active=key===page;$(id).style.display=active?"block":"none";$(id).classList.toggle("hidden",!active);
  });
@@ -666,6 +721,7 @@ function showGamePage(page){
  if(isSlot)updateSlotControls();
  if(isRace&&typeof horseRenderer!=="undefined"&&horseRenderer)makeHorse3D();
  if(isPusher)requestAnimationFrame(initPusher3D);
+ if(isLeaderboard&&leaderboardApi)refreshLeaderboard();
  if(saveReady)saveGameData();
 }
 
@@ -1576,7 +1632,7 @@ function spinCasinoRoulette(){
 
 
 function startRace(){if(gameOver||running)return;if(slotSpinning){setTimeout(startRace,250);return;}if(!Object.values(bets).some(v=>v>0)){$("result").textContent="先にBETしてください。";return}running=true;clearInterval(timer);$("raceStatus").textContent="レース中";$("rouletteBtn").disabled=false;updateSlotControls();$("centerNote").textContent="スタート！";$("result").textContent="各馬が走り出した！";field.forEach(h=>{h.progress=0;h.finishTime=null;h.raceFactor=sampleRaceFactor()});buildRunners();let start=performance.now(),last=start;const duration=19000;
- function frame(now){let dt=Math.min(50,now-last);last=now;field.forEach((h,i)=>{let p=h.progress,styleFactor=1;if(distance===1000&&["逃げ","先行"].includes(h.style))styleFactor=1.08;if(distance===1600&&["差し","追込"].includes(h.style))styleFactor=1.08;let startFactor=h.style==="逃げ"&&p<.3?1.25:h.style==="追込"&&p<.65?.78:h.style==="差し"&&p>.62?1.28:1;let corner=Math.abs(Math.sin(p*Math.PI*2))<.4?h.corner:1;let weatherFactor=weather==="雨"?(h.ability<1?1.04:.97):1;let boost=(targetHorse===i&&now< h.boostUntil)?1.6:1;const increment=dt/duration*styleFactor*startFactor*corner*h.stamina*h.form*h.ability*h.moodFactor*weatherFactor*(h.raceFactor||1)*boost;h.progress=Math.min(1,p+increment);if(h.progress>=1&&h.finishTime===null)h.finishTime=now-dt+dt*Math.min(1,Math.max(0,(1-p)/increment));place(i)});if(field.every(h=>h.progress>=1)){finish();return}if(now-start>duration+10000){field.forEach(h=>{if(h.finishTime===null)h.finishTime=now+(1-h.progress)*1000;h.progress=1});finish();return}requestAnimationFrame(frame)}requestAnimationFrame(frame)}
+ function frame(now){let dt=Math.min(50,now-last);last=now;field.forEach((h,i)=>{let p=h.progress;let boost=(targetHorse===i&&now< h.boostUntil)?1.6:1;const increment=dt/duration*racePaceMultiplier(h,p)*(h.raceFactor||1)*boost;h.progress=Math.min(1,p+increment);if(h.progress>=1&&h.finishTime===null)h.finishTime=now-dt+dt*Math.min(1,Math.max(0,(1-p)/increment));place(i)});if(field.every(h=>h.progress>=1)){finish();return}if(now-start>duration+10000){field.forEach(h=>{if(h.finishTime===null)h.finishTime=now+(1-h.progress)*1000;h.progress=1});finish();return}requestAnimationFrame(frame)}requestAnimationFrame(frame)}
 let horseScene,horseCamera,horseRenderer,horseGroups=[],horseLegs=[],horseCanvasReady=false;
 function makeHorse3D(){
  const canvas=$("horse3d"),track=$("track");
@@ -1727,10 +1783,11 @@ function loadGameData(){
   if(Array.isArray(r.field)&&r.field.length===6)field=r.field;
   if(["晴れ","くもり","雨"].includes(r.weather))weather=r.weather;
   if([1000,1600].includes(Number(r.distance)))distance=Number(r.distance);
-  if(r.raceForecast&&Array.isArray(r.raceForecast.win)&&r.raceForecast.win.length===6)raceForecast=r.raceForecast;
   if(r.bets&&typeof r.bets==="object")bets=Object.fromEntries(Object.entries(r.bets).filter(([k,v])=>/^(?:[0-5]|[0-5]-[0-5])$/.test(k)&&Number.isFinite(Number(v))&&Number(v)>0).map(([k,v])=>[k,Math.min(99,Math.floor(Number(v)))]));
   mode=r.mode==="quinella"?"quinella":"win";selected=typeof r.selected==="string"?r.selected:null;seconds=Math.max(1,Math.min(30,finite(r.seconds,30)));running=false;
-  currentPage=["race","slot","pusher","dice","casinoRoulette","arcade"].includes(d.currentPage)?d.currentPage:"race";
+  // 保存していた古い予測値は使わず、現在の馬・条件でオッズを再計算する。
+  if(field.length===6)raceForecast=calculateRaceForecast();
+  currentPage=["race","slot","pusher","dice","casinoRoulette","arcade","leaderboard"].includes(d.currentPage)?d.currentPage:"race";
   const sl=d.slot||{};slotIndexes=Array.isArray(sl.indexes)&&sl.indexes.length===3?sl.indexes.map(v=>Math.max(0,Math.min(slotSymbols.length-1,Math.floor(finite(v,0))))):[0,1,2];
   slotStopped=[true,true,true];slotSpinning=false;slotFinalSymbols=Array.isArray(sl.final)&&sl.final.length===3?sl.final.slice(0,3):slotIndexes.map(i=>slotSymbols[i]);
   const ro=d.roulette||{};casinoRouletteBets=Array.isArray(ro.bets)?ro.bets.filter(b=>b&&typeof b.key==="string"&&typeof b.type==="string"&&Number.isFinite(Number(b.stake))&&Number(b.stake)>0).map(b=>({...b,stake:Math.max(1,Math.floor(Number(b.stake)))})):[];
@@ -1752,9 +1809,126 @@ function loadGameData(){
   updateCasinoRouletteBets();updateWallet();return true;
  }catch(error){console.warn("保存データを読み込めませんでした",error);return false;}
 }
-function resetAllGameData(){
- if(!window.confirm("保存したメダル・借金・BET・ゲームの状態をすべて消して、最初から始めますか？"))return;
+
+// --- オンラインランキング（Firebase Authentication + Cloud Firestore） ---
+function readLeaderboardProfile(){
+ try{const p=JSON.parse(localStorage.getItem(LEADERBOARD_PROFILE_KEY)||"null");return p&&typeof p.nickname==="string"?p:null;}catch(_){return null;}
+}
+function setLeaderboardStatus(message,isError=false){
+ const el=$("leaderboardStatus");if(el){el.textContent=message;el.style.color=isError?"#ff9b8e":"#d9d0ae";}
+}
+function firebaseConfigReady(){
+ return FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.projectId&&FIREBASE_CONFIG.appId&&!Object.values(FIREBASE_CONFIG).some(v=>typeof v==="string"&&v.startsWith("YOUR_"));
+}
+async function initOnlineLeaderboard(){
+ const profile=readLeaderboardProfile();
+ if(profile&&$("leaderboardNickname"))$("leaderboardNickname").value=profile.nickname;
+ if(!firebaseConfigReady()){
+  setLeaderboardStatus("ランキング機能はFirebaseの初期設定待ちです。設定後はニックネーム登録と全体ランキングが使えます。");
+  return null;
+ }
+ try{
+  setLeaderboardStatus("ランキングサーバーに接続しています…");
+  const [appMod,authMod,storeMod]=await Promise.all([
+   import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+   import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),
+   import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")
+  ]);
+  const app=appMod.initializeApp(FIREBASE_CONFIG);
+  const auth=authMod.getAuth(app);
+  const db=storeMod.getFirestore(app);
+  const user=auth.currentUser||(await authMod.signInAnonymously(auth)).user;
+  leaderboardApi={user,db,storeMod};
+  setLeaderboardStatus(profile?`接続しました。${profile.nickname}さんとして登録済みです。` : "接続しました。ニックネームを登録してください。");
+  if(profile){await publishLeaderboardScore();await refreshLeaderboard();}
+  return leaderboardApi;
+ }catch(error){
+  console.error("オンラインランキングの接続に失敗しました",error);
+  setLeaderboardStatus("ランキングに接続できませんでした。Firebaseの設定・Authentication・Firestoreルールを確認してください。",true);
+  return null;
+ }
+}
+function scheduleLeaderboardUpdate(){
+ const profile=readLeaderboardProfile();
+ if(!profile||!leaderboardApi)return;
+ clearTimeout(leaderboardSaveTimer);
+ leaderboardSaveTimer=setTimeout(()=>publishLeaderboardScore().catch(error=>{
+  console.error(error);setLeaderboardStatus("ランキングへの保存に失敗しました。通信状態とFirestoreルールを確認してください。",true);
+ }),2500);
+}
+async function publishLeaderboardScore(){
+ const profile=readLeaderboardProfile();if(!profile||!leaderboardApi)return;
+ const score=Math.max(0,Math.floor(Number(medals)||0));
+ if(lastPublishedMedals===score)return;
+ const {doc,setDoc,serverTimestamp}=leaderboardApi.storeMod;
+ await setDoc(doc(leaderboardApi.db,"leaderboard",leaderboardApi.user.uid),{
+  nickname:profile.nickname,medals:score,updatedAt:serverTimestamp()
+ },{merge:true});
+ lastPublishedMedals=score;
+ setLeaderboardStatus(`${profile.nickname}さんの記録を保存しました（${score.toLocaleString("ja-JP")}枚）。`);
+ await refreshLeaderboard();
+}
+async function refreshLeaderboard(){
+ if(!leaderboardApi){setLeaderboardStatus("ランキングサーバーに接続していません。Firebase設定後に利用できます。");return;}
+ try{
+  const {collection,query,orderBy,limit,getDocs}=leaderboardApi.storeMod;
+  const q=query(collection(leaderboardApi.db,"leaderboard"),orderBy("medals","desc"),limit(50));
+  const snap=await getDocs(q);
+  const list=$("leaderboardList");list.replaceChildren();
+  let myRank=0;
+  snap.docs.forEach((entry,index)=>{
+   const data=entry.data();
+   const li=document.createElement("li");
+   const rank=document.createElement("span");rank.className="leaderboard-rank";rank.textContent=`${index+1}位`;
+   const name=document.createElement("span");name.className="leaderboard-name";name.textContent=String(data.nickname||"名無し");
+   const score=document.createElement("strong");score.className="leaderboard-score";score.textContent=`${Math.max(0,Number(data.medals)||0).toLocaleString("ja-JP")}枚`;
+   li.append(rank,name,score);
+   if(entry.id===leaderboardApi.user.uid){li.classList.add("me");myRank=index+1;}
+   list.append(li);
+  });
+  if(!snap.size){const li=document.createElement("li");li.textContent="まだランキングの登録者はいません。最初の登録者になろう！";list.append(li);}
+  const profile=readLeaderboardProfile();
+  $("leaderboardMyRank").textContent=profile?(myRank?`あなたの順位：${myRank}位`:"あなたの記録は上位50位以内にありません。もっとメダルを集めよう！"):"ニックネームを登録すると、自分の順位が表示されます。";
+  $("leaderboardUpdated").textContent=`${snap.size}人を表示`;
+ }catch(error){
+  console.error("ランキングの読み込みに失敗しました",error);
+  setLeaderboardStatus("ランキングを読み込めません。Firestoreの読み取りルールを確認してください。",true);
+ }
+}
+async function registerLeaderboardNickname(){
+ if(leaderboardInitPromise)await leaderboardInitPromise;
+ const input=$("leaderboardNickname");
+ const nickname=String(input.value||"").trim().replace(/[\r\n\t]/g," ").replace(/\s+/g," ");
+ const length=[...nickname].length;
+ if(length<1||length>12){setLeaderboardStatus("ニックネームは1〜12文字で入力してください。",true);return;}
+ const profile={nickname};
+ try{localStorage.setItem(LEADERBOARD_PROFILE_KEY,JSON.stringify(profile));}catch(error){setLeaderboardStatus("ニックネームをこのブラウザに保存できませんでした。",true);return;}
+ if(!leaderboardApi){
+  setLeaderboardStatus("ニックネームはこのブラウザに保存しました。共有ランキングを使うにはFirebaseの初期設定が必要です。");
+  return;
+ }
+ try{
+  lastPublishedMedals=null; // ニックネームの変更だけでもサーバーへ反映する
+  await publishLeaderboardScore();
+  await refreshLeaderboard();
+  setLeaderboardStatus(`${nickname}さんで登録しました！所持メダル ${medals.toLocaleString("ja-JP")}枚をランキングに反映しました。`);
+ }catch(error){console.error(error);setLeaderboardStatus("登録に失敗しました。FirebaseのFirestoreルールを確認してください。",true);}
+}
+
+async function resetAllGameData(){
+ if(!window.confirm("ゲームを最初からに戻しますか？\n所持メダルは初期値の50枚、借金は0枚になります。\nニックネームは残し、オンラインランキングのメダル枚数も50枚に更新します。"))return;
+ // beforeunload/pagehide の自動保存で古い状態が復活しないよう、最初に保存を停止する。
+ saveReady=false;
+ clearTimeout(leaderboardSaveTimer);
+ medals=50;debt=0;balls=0;items=0;itemType="";targetHorse=null;gameOver=false;
+ lastPublishedMedals=null;
  try{localStorage.removeItem(GAME_SAVE_KEY);}catch(error){console.warn("保存データの削除に失敗しました",error);}
+ // ニックネームは残し、Firebase接続済みなら共有ランキングも初期枚数へ更新する。
+ try{
+  if(leaderboardApi&&readLeaderboardProfile())await publishLeaderboardScore();
+ }catch(error){
+  console.warn("ランキングの初期枚数更新に失敗しました。次回接続時に再試行します。",error);
+ }
  window.location.reload();
 }
 window.addEventListener("pagehide",saveGameData);
@@ -1788,6 +1962,10 @@ $("bingoPlayBtn").onclick=playBingo;
 $("moleStartBtn").onclick=startMoles;
 $("diceRollBtn").onclick=rollDiceChallenge;
 $("casinoRouletteSpinBtn").onclick=spinCasinoRoulette;
+$("leaderboardRegisterBtn").onclick=registerLeaderboardNickname;
+$("leaderboardRefreshBtn").onclick=refreshLeaderboard;
+$("leaderboardNickname").addEventListener("keydown",event=>{if(event.key==="Enter")registerLeaderboardNickname();});
+$("leaderboardPageTab").onclick=()=>showGamePage("leaderboard");
 $("moleGrid").innerHTML=Array.from({length:9},(_,i)=>`<button type="button" class="mole-hole" data-hole="${i}"></button>`).join("");
 $("moleGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>hitMole(Number(b.dataset.hole)));
 setupBingo();setupCasinoRoulette();
@@ -1798,6 +1976,7 @@ updateWallet();initRace(hadSavedGame&&field.length===6);updateSlotControls();
 if(gameOver)triggerGameOver(Math.max(100,Math.ceil(debt/100)*100));
 showGamePage(hadSavedGame?currentPage:"race");
 saveReady=true;saveGameData();setInterval(saveGameData,1500);
+leaderboardInitPromise=initOnlineLeaderboard();
 if(window.THREE){makeHorse3D();animateHorse3D();}
 </script>
 
